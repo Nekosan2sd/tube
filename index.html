@@ -2264,6 +2264,7 @@ body.yt-shorts-mode .kt-bottom-nav {display:none;}
   display: flex;
   align-items: flex-start;
   min-height: calc(100vh - 104px);
+  min-height: calc(100dvh - 104px);
 }
 .yt-sidebar-backdrop {
   display: none;
@@ -2280,6 +2281,7 @@ body.yt-shorts-mode .kt-bottom-nav {display:none;}
   width: var(--yt-sidebar-w);
   flex: 0 0 var(--yt-sidebar-w);
   height: calc(100vh - 96px);
+  height: calc(100dvh - 96px);
   overflow-y: auto;
   padding: 10px 10px 28px;
   background: #0f0f0f;
@@ -3837,8 +3839,39 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     scroll-behavior: auto !important;
   }
 }
+/* v6.5 Cross-Device Hardening (iOS/Android/iPad/Foldable/Desktop/Ultrawide/TV) */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
+button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bnav-btn {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (pointer: coarse) {
+  input[type="text"], input[type="search"], select, textarea {
+    font-size: max(16px, 1em);
+  }
+}
+@supports (padding: max(0px)) {
+  .kt-header-inner {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+  .kt-main {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+  }
+}
+@media (min-width: 1800px) {
+  .kt-grid {
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  }
+}
 </style>
-<meta name="taitube-build" content="v6.4-nekotube-anti-stutter-buffer-sync-hardening">
+<meta name="taitube-build" content="v6.5-nekotube-network-redundancy-crossdevice-cleanup">
 </head>
 <body>
 
@@ -4157,7 +4190,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   // =========================================================================
   const YT_API_BASES = [
     "https://www.googleapis.com/youtubei/v1",
-    "https://youtubei.googleapis.com/youtubei/v1"
+    "https://youtubei.googleapis.com/youtubei/v1",
+    "https://www.youtube.com/youtubei/v1"
   ];
 
   // InnerTube 共通パラメータ・ドメイン定数（マジック文字列を一元管理）
@@ -5484,43 +5518,60 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
   async function directCorsFetch(url, method = "POST", body = null, timeoutMs = 12000, asDataUrl = false, asArrayBuffer = false, extSignal = null) {
     if (extSignal && extSignal.aborted) { const e = new Error("Aborted"); e.name = "AbortError"; throw e; }
-    const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
-    const onExtAbort = () => { if (ctrl) ctrl.abort(); };
-    if (extSignal) extSignal.addEventListener("abort", onExtAbort, { once: true });
-    try {
-      const opts = {
-        method: method || "GET",
-        mode: "cors",
-        credentials: "omit",
-        cache: "no-store",
-        referrerPolicy: "no-referrer"
-      };
-      if (ctrl) opts.signal = ctrl.signal;
-      if (body) {
-        opts.headers = { "Content-Type": "text/plain;charset=UTF-8" };
-        opts.body = typeof body === "string" ? body : JSON.stringify(body);
-      }
-      const r = await fetch(url, opts);
-      if (asArrayBuffer) {
+    const deadline = Date.now() + Math.max(2000, Number(timeoutMs) || 12000);
+    let lastErr = null;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const rem = deadline - Date.now();
+      if (rem < 900) break;
+      if (extSignal && extSignal.aborted) { const e = new Error("Aborted"); e.name = "AbortError"; throw e; }
+      const ctrl = typeof AbortController !== "undefined" ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), rem) : null;
+      const onExtAbort = () => { if (ctrl) ctrl.abort(); };
+      if (extSignal) extSignal.addEventListener("abort", onExtAbort, { once: true });
+      try {
+        const opts = {
+          method: method || "GET",
+          mode: "cors",
+          credentials: "omit",
+          cache: "no-store",
+          referrerPolicy: "no-referrer"
+        };
+        if (ctrl) opts.signal = ctrl.signal;
+        if (body) {
+          opts.headers = { "Content-Type": "text/plain;charset=UTF-8" };
+          opts.body = typeof body === "string" ? body : JSON.stringify(body);
+        }
+        const r = await fetch(url, opts);
+        if (asArrayBuffer) {
+          if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+          const ab = await r.arrayBuffer();
+          return { ok: true, status: r.status, contentType: r.headers.get("content-type") || "", contentLength: Number(r.headers.get("content-length") || ab.byteLength || 0), buf: ab };
+        }
+        if (asDataUrl) {
+          if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
+          const ab = await r.arrayBuffer();
+          return { ok: true, status: r.status, dataUrl: arrayBufferToBase64DataUrl(ab, r.headers.get("content-type")) };
+        }
+        const text = await r.text();
+        let json = null;
+        try { json = JSON.parse(text); } catch (_) {}
         if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
-        const ab = await r.arrayBuffer();
-        return { ok: true, status: r.status, contentType: r.headers.get("content-type") || "", contentLength: Number(r.headers.get("content-length") || ab.byteLength || 0), buf: ab };
+        return { ok: true, status: r.status, text, json };
+      } catch (err) {
+        lastErr = err;
+        const st = Number((err && err.status) || 0);
+        const transient = !(err && err.name === "AbortError") && (st === 0 || st === 429 || (st >= 502 && st <= 504));
+        if (attempt === 0 && transient && (!extSignal || !extSignal.aborted) && (deadline - Date.now()) > 1600) {
+          await new Promise((res) => setTimeout(res, 220 + Math.floor(Math.random() * 200)));
+          continue;
+        }
+        throw err;
+      } finally {
+        if (timer) clearTimeout(timer);
+        if (extSignal) extSignal.removeEventListener("abort", onExtAbort);
       }
-      if (asDataUrl) {
-        if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
-        const ab = await r.arrayBuffer();
-        return { ok: true, status: r.status, dataUrl: arrayBufferToBase64DataUrl(ab, r.headers.get("content-type")) };
-      }
-      const text = await r.text();
-      let json = null;
-      try { json = JSON.parse(text); } catch (_) {}
-      if (!r.ok) { const e = new Error("HTTP " + r.status); e.status = r.status; throw e; }
-      return { ok: true, status: r.status, text, json };
-    } finally {
-      if (timer) clearTimeout(timer);
-      if (extSignal) extSignal.removeEventListener("abort", onExtAbort);
     }
+    throw lastErr || new Error("Network fetch failed");
   }
 
   async function bridgeFetch(url, method = "POST", body = null, timeoutMs = 15000, asDataUrl = false, opts = {}) {
@@ -5998,6 +6049,17 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
               });
             } catch (err) {
               lastErr = err;
+              if ((!viewSig || !viewSig.aborted) && orderedBases.length > 2) {
+                for (let bi = 2; bi < orderedBases.length; bi++) {
+                  try {
+                    racedJson = await runOneBase(orderedBases[bi], null);
+                    break;
+                  } catch (e3) {
+                    lastErr = e3;
+                    if (!isRetryableApiError(e3)) break;
+                  }
+                }
+              }
             } finally {
               if (viewSig) viewSig.removeEventListener("abort", onViewAbort);
             }
@@ -6079,6 +6141,57 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         }
       }
 
+      // 外部Invidious検索フォールバック（InnerTube・Piped全滅時でも検索を継続）
+      if (endpoint === "search" && payload && payload.query && typeof TaiExternal !== "undefined" && TaiExternal.getConfig().externalApiFallback) {
+        const invSearchBases = NetGuard.sortUrls(["https://inv.nadeko.net", "https://invidious.nerdvpn.de", "https://inv.tux.pizza", "https://yewtu.be"]);
+        for (const base of invSearchBases.slice(0, 3)) {
+          if (NetGuard.isCooling(base)) continue;
+          const t0 = performance.now();
+          try {
+            const r = await directCorsFetch(`${base}/api/v1/search?q=${encodeURIComponent(payload.query)}&type=video`, "GET", null, 5000);
+            if (r && Array.isArray(r.json) && r.json.length > 0) {
+              NetGuard.record(base, true, performance.now() - t0, 200);
+              const synthesized = {
+                contents: {
+                  twoColumnSearchResultsRenderer: {
+                    primaryContents: {
+                      sectionListRenderer: {
+                        contents: [{
+                          itemSectionRenderer: {
+                            contents: r.json.map((it) => {
+                              const vid = it && it.videoId;
+                              if (!vid || !VIDEO_ID_RE.test(vid)) return null;
+                              const sec = Number(it.lengthSeconds) || 0;
+                              const durTxt = sec > 0 ? fmtMediaSec(sec) : (it.liveNow ? "LIVE" : "");
+                              const th = (Array.isArray(it.videoThumbnails) && it.videoThumbnails[0] && it.videoThumbnails[0].url) || ytThumbUrl(vid, "hqdefault");
+                              return {
+                                videoRenderer: {
+                                  videoId: vid,
+                                  title: { simpleText: it.title || vid },
+                                  ownerText: { runs: [{ text: it.author || "YouTube", navigationEndpoint: { browseEndpoint: { browseId: it.authorId || "" } } }] },
+                                  viewCountText: { simpleText: it.viewCount > 0 ? Number(it.viewCount).toLocaleString("ja-JP") + " 回視聴" : "" },
+                                  publishedTimeText: { simpleText: it.publishedText || "" },
+                                  lengthText: { simpleText: durTxt },
+                                  thumbnail: { thumbnails: [{ url: th }] }
+                                }
+                              };
+                            }).filter(Boolean)
+                          }
+                        }]
+                      }
+                    }
+                  }
+                }
+              };
+              if (canCache) apiCache.set(cacheKey, { data: synthesized, exp: Date.now() + ttlMs });
+              return synthesized;
+            }
+          } catch (e) {
+            NetGuard.record(base, false, performance.now() - t0, e && e.status);
+          }
+        }
+      }
+
       // 全通信ルート失敗時：オフライン/回線不調フォールバックとして過去キャッシュを返却
       if (canCache) {
         const fallbackHit = (apiCache.get(cacheKey) && apiCache.get(cacheKey).data) ||
@@ -6113,7 +6226,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   const TaiExternal = (() => {
     const HLS_CDNS = [
       "https://cdn.jsdelivr.net/npm/hls.js@1.5.18/dist/hls.min.js",
-      "https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.18/hls.min.js"
+      "https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.18/hls.min.js",
+      "https://unpkg.com/hls.js@1.5.18/dist/hls.min.js"
     ];
     const PIPED_BASES = [
       "https://api.piped.private.coffee",
@@ -12140,7 +12254,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           <div class="kt-player-box" id="kt-player-box">
             <button type="button" class="kt-sound-unlock-btn" id="kt-sound-unlock">🔇 タップして音を出す</button>
             <button type="button" class="kt-sb-undo-btn" id="kt-sb-undo">↩ 広告スキップを取り消す</button>
-            <video id="kt-video" autoplay playsinline preload="auto" referrerpolicy="no-referrer"></video>
+            <video id="kt-video" autoplay playsinline x-webkit-airplay="allow" preload="auto" referrerpolicy="no-referrer"></video>
             <audio id="kt-audio" preload="metadata" referrerpolicy="no-referrer" style="display:none"></audio>
             <iframe id="kt-embed-frame" class="kt-embed-frame" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
             <div class="yt-caption-overlay" id="kt-caption-overlay" aria-live="polite"></div>
@@ -16025,8 +16139,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       } else {shortsLoading=false;shortsRender();shortsLoadMore();}
     } catch (err) {
       if (req !== viewSeqToken || currentView !== "shorts") return;
-      mainEl.innerHTML = `<div class="kt-shorts-empty">ショート動画を取得できませんでした。通信状態を確認してください。<br><button type="button" class="kt-shorts-plain" id="kt-shorts-retry">再試行</button></div>`;
-      mainEl.querySelector("#kt-shorts-retry").onclick = () => loadShorts(shortsQuery, false);
+      mainEl.innerHTML = `<div class="kt-shorts-empty">ショート動画を取得できませんでした。通信状態を確認してください。<br><button type="button" class="kt-shorts-plain" id="kt-shorts-retry-err">再試行</button></div>`;
+      mainEl.querySelector("#kt-shorts-retry-err").onclick = () => loadShorts(shortsQuery, false);
     } finally { shortsLoading = false; }
   }
   document.addEventListener("keydown", e => {
@@ -16467,41 +16581,51 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
   // 保守・トラブルシュート用 読み取り専用診断インターフェース (DevTools: TaiTubeDebug)
   try {
-    Object.defineProperty(window, "TaiTubeDebug", {
-      configurable: true,
-      value: Object.freeze({
-        version: "5.2",
-        departments: 15,
-        getExternalStatus: () => ({
-          config: TaiExternal.getConfig(),
-          hlsJsStatus: TaiExternal.getHlsStatus(),
-          hlsJsReady: TaiExternal.hasHlsJsReady(),
-          anyHlsSupported: supportsAnyHls()
-        }),
-        getRoute: () => getCurrentRouteSnapshot(),
-        getAiSummary: () => TaiAI.getSummary(),
-        getStorageStats: () => ({
-          cookieWritable: TaiCookieStore.isWritable(),
-          favorites: library.favorites.length,
-          watchLater: library.watchLater.length,
-          likes: library.likes.length,
-          subscriptions: library.subscriptions.length,
-          history: library.history.length,
-          analyticsEvents: analytics.events.length
-        }),
-        getCacheStats: () => ({
-          apiCache: apiCache.size,
-          streamCache: streamCache.size,
-          imgB64Cache: imgB64Cache.size,
-          bridgeReady,
-          bridgeBypassActive: Date.now() < bridgeBypassUntil
-        }),
-        getMirrorHealth: () => Object.fromEntries(mirrorHostPenalty.entries())
-      })
+    const nekoDebugApi = Object.freeze({
+      version: "6.5",
+      departments: 15,
+      getExternalStatus: () => ({
+        config: TaiExternal.getConfig(),
+        hlsJsStatus: TaiExternal.getHlsStatus(),
+        hlsJsReady: TaiExternal.hasHlsJsReady(),
+        anyHlsSupported: supportsAnyHls()
+      }),
+      getRoute: () => getCurrentRouteSnapshot(),
+      getAiSummary: () => TaiAI.getSummary(),
+      getNetGuard: () => NetGuard.snapshot(),
+      getStorageStats: () => ({
+        cookieWritable: TaiCookieStore.isWritable(),
+        favorites: library.favorites.length,
+        watchLater: library.watchLater.length,
+        likes: library.likes.length,
+        subscriptions: library.subscriptions.length,
+        history: library.history.length,
+        analyticsEvents: analytics.events.length
+      }),
+      getCacheStats: () => ({
+        apiCache: apiCache.size,
+        streamCache: streamCache.size,
+        imgB64Cache: imgB64Cache.size,
+        bridgeReady,
+        bridgeBypassActive: Date.now() < bridgeBypassUntil
+      }),
+      getMirrorHealth: () => Object.fromEntries(mirrorHostPenalty.entries())
     });
+    Object.defineProperty(window, "NekoTubeDebug", { configurable: true, value: nekoDebugApi });
+    Object.defineProperty(window, "TaiTubeDebug", { configurable: true, value: nekoDebugApi });
   } catch (_) {}
   window.addEventListener("pagehide", flushPendingStorage);
-  document.addEventListener("visibilitychange", () => { if (document.hidden) flushPendingStorage(); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      flushPendingStorage();
+      return;
+    }
+    if (document.visibilityState === "visible" && navigator.onLine) {
+      try { if (typeof NetGuard !== "undefined" && typeof NetGuard.reset === "function") NetGuard.reset(); } catch (_) {}
+      try { if (!bridgeReady) initBridge(); } catch (_) {}
+      try { updateNetworkBanner(); } catch (_) {}
+    }
+  });
 
   // 別タブで変更されたお気に入り・後で見る・登録・高評価を自動統合（データ衝突・消失防止）
   window.addEventListener("storage", (ev) => {
@@ -16519,14 +16643,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     } catch (_) {}
   });
   window.addEventListener("error", (ev) => {
-    console.warn("TaiTube runtime guard:", ev && (ev.message || ev.error));
-  });
-
-  document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible" && navigator.onLine) {
-      try { if (typeof NetGuard !== "undefined" && NetGuard.resetAll) NetGuard.resetAll(); } catch (_) {}
-      try { updateNetworkBanner(); } catch (_) {}
-    }
+    console.warn("NekoTube runtime guard:", ev && (ev.message || ev.error));
   });
   window.addEventListener("unhandledrejection", (ev) => {
     console.warn("TaiTube handled rejection:", ev.reason);
