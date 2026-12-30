@@ -3871,7 +3871,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
   }
 }
 </style>
-<meta name="taitube-build" content="v6.6-nekotube-hud-seek-keyboard-bell-bugfixes">
+<meta name="taitube-build" content="v6.7-nekotube-live-hls-bridge-loader-3host-embed">
 </head>
 <body>
 
@@ -6432,6 +6432,8 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
           channelId: upMatch ? upMatch[1] : "",
           viewCount: String(data.views || ""),
           shortDescription: String(data.description || ""),
+          isLive: Boolean(data.livestream),
+          isLiveNow: Boolean(data.livestream),
           isLiveContent: Boolean(data.livestream)
         },
         combined,
@@ -6536,6 +6538,8 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
           channelId: String(data.authorId || ""),
           viewCount: String(data.viewCount || ""),
           shortDescription: String(data.description || ""),
+          isLive: Boolean(data.liveNow),
+          isLiveNow: Boolean(data.liveNow),
           isLiveContent: Boolean(data.liveNow)
         },
         combined,
@@ -8321,9 +8325,19 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
       extraAudioMirrors: allValidAudioUrls
     }));
 
+    const hlsMirrorPool = [];
+    const seenHls = new Set();
+    const pushHls = (u) => { if (u && !seenHls.has(u)) { seenHls.add(u); hlsMirrorPool.push(u); } };
+    const isNativeSafariHls = supportsNativeHls();
+    // 非Safari(hls.js)ではCORS対応プロキシHLS(Piped/Invidious)と検証済みHLSを最優先に並べ、全ミラーを保持
+    if (!isNativeSafariHls) {
+      results.filter((r) => r && r.hlsManifestUrl && (r.clientKey === "PIPED" || r.clientKey === "INVIDIOUS")).forEach((r) => pushHls(r.hlsManifestUrl));
+    }
+    results.filter((r) => r && r.hlsManifestUrl && r.hlsOk).forEach((r) => pushHls(r.hlsManifestUrl));
+    results.filter((r) => r && r.hlsManifestUrl).forEach((r) => pushHls(r.hlsManifestUrl));
     const verifiedHlsRes = results.find((r) => r.hlsManifestUrl && r.hlsOk);
     const anyHlsRes = results.find((r) => r.hlsManifestUrl);
-    const bestHls = (verifiedHlsRes && verifiedHlsRes.hlsManifestUrl) || (anyHlsRes && anyHlsRes.hlsManifestUrl) || "";
+    const bestHls = hlsMirrorPool[0] || (verifiedHlsRes && verifiedHlsRes.hlsManifestUrl) || (anyHlsRes && anyHlsRes.hlsManifestUrl) || "";
 
     const normalRaw = [
       ...verifiedCombined,
@@ -8396,6 +8410,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
         ...unverifiedMuxAsAudio
       ]),
       hlsManifestUrl: bestHls,
+      hlsMirrors: hlsMirrorPool,
       diag: diag.join(" / "),
       isFastStart,
       _rawResults: results
@@ -11424,14 +11439,29 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
     mainEl.querySelector("#yt-live-refresh").onclick=()=>loadLive(liveQuery,false);
     mainEl.querySelector("#yt-live-search").onsubmit=e=>{e.preventDefault();loadLive(mainEl.querySelector("#yt-live-query").value.trim(),false);};
     window.scrollTo(0,0);
-    const searchTerms=query?[query+" ライブ 配信中",query+" live now"]:["ライブ配信中","live now streaming"];
+    const searchTerms=query?[query,query+" ライブ"]:["ライブ","live","ニュース ライブ"];
     const seen=new Set();let candidates=[];
     for(const term of searchTerms) {
       try {
-        const data=await ytInnerTube("search",{query:term},"WEB");
+        // YouTube公式の「ライブ配信中のみ」検索フィルタ (EgJAAQ==) を付与して生放送を確実に取得
+        const data=await ytInnerTube("search",{query:term,params:"EgJAAQ=="},"WEB");
         if(req!==viewSeqToken||token!==liveToken||currentCategory!=="live")return;
-        extractVideos(data).filter(v=>v.isLive&&!v.isPlaylist).forEach(v=>{if(!seen.has(v.videoId)&&!homeIsHidden(v)){seen.add(v.videoId);candidates.push(v);}});
+        const list=extractVideos(data).filter(v=>!v.isPlaylist&&v.videoId);
+        list.filter(v=>v.isLive).forEach(v=>{if(!seen.has(v.videoId)&&!homeIsHidden(v)){seen.add(v.videoId);candidates.push(v);}});
+        if(candidates.length<6) {
+          list.forEach(v=>{if(!seen.has(v.videoId)&&!homeIsHidden(v)){seen.add(v.videoId);candidates.push({...v,isLive:true});}});
+        }
+        if(candidates.length>=16) break;
       } catch(_) {}
+    }
+    if(!candidates.length) {
+      for(const term of (query?[query+" ライブ 配信中"]:["ライブ配信中","live now"])) {
+        try {
+          const data=await ytInnerTube("search",{query:term},"WEB");
+          if(req!==viewSeqToken||token!==liveToken||currentCategory!=="live")return;
+          extractVideos(data).filter(v=>v.isLive&&!v.isPlaylist).forEach(v=>{if(!seen.has(v.videoId)&&!homeIsHidden(v)){seen.add(v.videoId);candidates.push(v);}});
+        } catch(_) {}
+      }
     }
     if(req!==viewSeqToken||token!==liveToken||currentCategory!=="live")return;
     liveItems=[];
@@ -13945,7 +13975,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
       let audioBlockedByPolicy = false;
       let userManuallyMuted = false;
       let triedEngines = new Set();
-      let embedAltHost = false;
+      let embedHostIdx = 0; // 0: youtube.com, 1: youtube-nocookie.com, 2: Invidious embed
       let lastRelayTs = 0;
 
       // 次の未試行エンジンへ自動カスケード（HLS -> 通常MP4 -> 高画質同期 -> MSE -> 埋め込み）
@@ -14130,11 +14160,12 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
           userManuallyMuted = false;
           const pos = getCurrentPosition();
 
-          // 埋め込み再生中なら別ホスト（nocookie <-> youtube.com）を切替
+          // 埋め込み再生中なら3ホスト（youtube.com → nocookie → Invidious）を順に切替
           if (activeMode === "embed") {
-            embedAltHost = !embedAltHost;
+            embedHostIdx = (embedHostIdx + 1) % 3;
             activateEmbedMode(0);
-            showToast(embedAltHost ? "標準埋め込みホストへ切り替えました" : "プライバシー強化埋め込みへ切り替えました");
+            const hNames = ["youtube.com 標準埋め込み", "youtube-nocookie 埋め込み", "Invidious プロキシ埋め込み"];
+            showToast(`${hNames[embedHostIdx]}へ切り替えました`);
             return;
           }
 
@@ -14409,15 +14440,27 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
         setModeButtons("embed");
         statusEl.style.display = "none";
         const isLiveEmbed = Boolean(vd && (vd.isLiveNow || vd.isLive || vd.isLiveContent));
-        const useMainHost = isLiveEmbed ? !embedAltHost : embedAltHost;
-        setBufHud(useMainHost ? (isLiveEmbed ? "LIVE 公式埋め込み (youtube.com)" : "公式埋め込み (youtube.com)") : "公式埋め込み (nocookie)", false);
-        populateQualityDropdown([]);
+        const effectiveIdx = embedHostIdx % 3;
         const tParam = (!isLiveEmbed && startSec > 2) ? `&start=${Math.floor(startSec)}` : "";
-        const host = useMainHost ? "https://www.youtube.com" : "https://www.youtube-nocookie.com";
+        let embedSrc = "";
+        let hudLabel = "";
+        if (effectiveIdx === 0) {
+          embedSrc = `https://www.youtube.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0&playsinline=1&modestbranding=1${tParam}`;
+          hudLabel = isLiveEmbed ? "LIVE 埋め込み (youtube.com)" : "公式埋め込み (youtube.com)";
+        } else if (effectiveIdx === 1) {
+          embedSrc = `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0&playsinline=1&modestbranding=1${tParam}`;
+          hudLabel = isLiveEmbed ? "LIVE 埋め込み (nocookie)" : "公式埋め込み (nocookie)";
+        } else {
+          const tInv = (!isLiveEmbed && startSec > 2) ? `&t=${Math.floor(startSec)}` : "";
+          embedSrc = `https://inv.nadeko.net/embed/${encodeURIComponent(videoId)}?autoplay=1&local=true${tInv}`;
+          hudLabel = isLiveEmbed ? "LIVE プロキシ埋め込み (Invidious)" : "プロキシ埋め込み (Invidious)";
+        }
+        setBufHud(hudLabel, false);
+        populateQualityDropdown([]);
         embedEl.style.display = "block";
         embedEl.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
         embedEl.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen");
-        embedEl.src = `${host}/embed/${encodeURIComponent(videoId)}?autoplay=1&rel=0&playsinline=1&modestbranding=1${tParam}`;
+        embedEl.src = embedSrc;
         updateSoundUnlockUi();
         TaiAI.recordEngineOutcome("embed", true, 600);
       }
@@ -15039,7 +15082,47 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
           setBufHud("📡 hls.js 高速ストリーム起動中", true);
 
           const hlsIsLive = Boolean(vd && (vd.isLiveNow || vd.isLive || vd.isLiveContent));
-          const hls = new HlsLib({
+          const hlsMirrors = Array.isArray(streamInfo.hlsMirrors) && streamInfo.hlsMirrors.length > 0
+            ? streamInfo.hlsMirrors.slice()
+            : [streamInfo.hlsManifestUrl];
+          let hlsMirrorIdx = 0;
+          let extHlsFetched = false;
+
+          // CORS遮断環境でもYouTubeライブHLSマニフェスト/セグメントを取得できるハイブリッドLoader（通常XHR失敗時にbridgeFetchへ透過フォールバック）
+          const BaseLoader = HlsLib.DefaultConfig && HlsLib.DefaultConfig.loader;
+          const NekoHlsLoader = BaseLoader ? class extends BaseLoader {
+            load(context, config, callbacks) {
+              const origOnError = callbacks.onError;
+              const wrappedCallbacks = Object.assign({}, callbacks, {
+                onError: (response, ctx, networkDetails, stats) => {
+                  const code = response && Number(response.code || 0);
+                  if (ctx && ctx.url && (code === 0 || code === 403)) {
+                    const asBuf = ctx.responseType === "arraybuffer";
+                    const t0 = performance.now();
+                    bridgeFetch(ctx.url, "GET", null, hlsIsLive ? 8000 : 10000, false, { asArrayBuffer: asBuf })
+                      .then((res) => {
+                        const data = asBuf ? res.buf : res.text;
+                        const len = asBuf ? (res.buf ? res.buf.byteLength : 0) : (res.text ? res.text.length : 0);
+                        const now = performance.now();
+                        const st = stats || { trequest: t0, tfirst: now, tload: now, loaded: len, total: len, bwEstimate: 0, loading: { start: t0, first: now, end: now } };
+                        if (st.loading) { st.loading.start = t0; st.loading.first = now; st.loading.end = now; }
+                        st.loaded = len;
+                        st.total = len;
+                        callbacks.onSuccess({ url: ctx.url, data }, st, ctx, null);
+                      })
+                      .catch(() => {
+                        origOnError(response, ctx, networkDetails, stats);
+                      });
+                    return;
+                  }
+                  origOnError(response, ctx, networkDetails, stats);
+                }
+              });
+              super.load(context, config, wrappedCallbacks);
+            }
+          } : undefined;
+
+          const hlsCfg = {
             enableWorker: true,
             lowLatencyMode: hlsIsLive,
             liveSyncDurationCount: 3,
@@ -15061,11 +15144,14 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
             fragLoadingTimeOut: 10000,
             fragLoadingMaxRetry: 4,
             fragLoadingRetryDelay: 800,
+            xhrSetup: (xhr) => { xhr.withCredentials = false; },
             startLevel: -1
-          });
+          };
+          if (NekoHlsLoader) hlsCfg.loader = NekoHlsLoader;
+          const hls = new HlsLib(hlsCfg);
           activeHlsInstance = hls;
 
-          const baseFmt = { url: streamInfo.hlsManifestUrl, audioUrl: "", label: "HLS 自動 (hls.js)", hasAudio: true, isVariableQuality: true, hlsLevel: -1 };
+          const baseFmt = { url: hlsMirrors[0], audioUrl: "", label: "HLS 自動 (hls.js)", hasAudio: true, isVariableQuality: true, hlsLevel: -1 };
           activeFormatList = [baseFmt];
           activeFormatIdx = 0;
           populateQualityDropdown(activeFormatList);
@@ -15130,12 +15216,45 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
                 return;
               } catch (_) {}
             }
+            // まだ別HLSミラーが残っていれば即座に別ミラーへローテーション（ライブ配信の生存率を大幅向上）
+            if (hlsMirrorIdx + 1 < hlsMirrors.length) {
+              hlsMirrorIdx += 1;
+              hlsNetRetries = 0;
+              hlsMediaRetries = 0;
+              setBufHud(`📡 別HLSミラーへ切替中 (${hlsMirrorIdx + 1}/${hlsMirrors.length})...`, true);
+              try { hls.loadSource(hlsMirrors[hlsMirrorIdx]); return; } catch (_) {}
+            }
+            // 外部プロキシHLS(Piped/Invidious)を未取得ならオンデマンドで取得してライブHLSを再試行
+            if (!extHlsFetched && hlsIsLive) {
+              extHlsFetched = true;
+              setBufHud("📡 ライブ用プロキシHLSを検索中...", true);
+              TaiExternal.fetchExternalStreams(videoId, { timeoutMs: 4500 }).then((ext) => {
+                if (viewSeqToken !== reqToken || activeHlsInstance !== hls) return;
+                if (ext && ext.hlsManifestUrl && !hlsMirrors.includes(ext.hlsManifestUrl)) {
+                  hlsMirrors.push(ext.hlsManifestUrl);
+                  hlsMirrorIdx = hlsMirrors.length - 1;
+                  hlsNetRetries = 0;
+                  hlsMediaRetries = 0;
+                  hls.loadSource(ext.hlsManifestUrl);
+                  return;
+                }
+                TaiAI.recordEngineOutcome("hls", false, performance.now() - engineStartTs);
+                stopStreamEngine();
+                if (!relayToNextWorkingEngine("HLSエラー")) activateEmbedMode(videoEl.currentTime || 0);
+              }).catch(() => {
+                if (viewSeqToken !== reqToken || activeHlsInstance !== hls) return;
+                TaiAI.recordEngineOutcome("hls", false, performance.now() - engineStartTs);
+                stopStreamEngine();
+                if (!relayToNextWorkingEngine("HLSエラー")) activateEmbedMode(videoEl.currentTime || 0);
+              });
+              return;
+            }
             TaiAI.recordEngineOutcome("hls", false, performance.now() - engineStartTs);
             stopStreamEngine();
             if (!relayToNextWorkingEngine("HLSエラー")) activateEmbedMode(videoEl.currentTime || 0);
           });
 
-          hls.loadSource(streamInfo.hlsManifestUrl);
+          hls.loadSource(hlsMirrors[0]);
           hls.attachMedia(videoEl);
           armStartupRelayWatchdog("hls");
           applyGoogleMediaSession();
@@ -15198,7 +15317,15 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
       btnNormal.addEventListener("click", () => activateNormalMode(true, false));
       btnHqSync.addEventListener("click", () => activateHqSyncMode(true, false));
       btnHls.addEventListener("click", () => activateHlsMode(true, false));
-      btnEmbed.addEventListener("click", () => { if (activeMode === "embed") { embedAltHost = !embedAltHost; showToast("埋め込みホストを切り替えました"); } triedEngines = new Set(["embed"]); activateEmbedMode(getCurrentPosition()); });
+      btnEmbed.addEventListener("click", () => {
+        if (activeMode === "embed") {
+          embedHostIdx = (embedHostIdx + 1) % 3;
+          const hNames = ["youtube.com", "youtube-nocookie", "Invidiousプロキシ"];
+          showToast(`埋め込みホストを ${hNames[embedHostIdx]} に切り替えました`);
+        }
+        triedEngines = new Set(["embed"]);
+        activateEmbedMode(getCurrentPosition());
+      });
       btnAudio.addEventListener("click", () => activateAudioMode(true));
 
       // 利用可能な再生方式を列挙し、最も確実な方式（通常MP4最優先）から起動＋失敗時は自動リレー
@@ -16614,7 +16741,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
   // 保守・トラブルシュート用 読み取り専用診断インターフェース (DevTools: TaiTubeDebug)
   try {
     const nekoDebugApi = Object.freeze({
-      version: "6.6",
+      version: "6.7",
       departments: 15,
       getExternalStatus: () => ({
         config: TaiExternal.getConfig(),
