@@ -3838,7 +3838,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   }
 }
 </style>
-<meta name="taitube-build" content="v6.3-nekotube-live-fix-hud-embed-system-hardening">
+<meta name="taitube-build" content="v6.4-nekotube-anti-stutter-buffer-sync-hardening">
 </head>
 <body>
 
@@ -5082,10 +5082,10 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
     function targetBufferAheadSec() {
       const tier = getNetworkTier();
-      if (state.preset === "datasaver") return 8;
-      if (state.preset === "stability" || state.ewmaJitter > 700 || state.ewmaStall > 0.8) return 13;
-      if (tier === "ultra-low") return 12;
-      return 10;
+      if (state.preset === "datasaver") return 10;
+      if (state.preset === "stability" || state.ewmaJitter > 700 || state.ewmaStall > 0.8) return 22;
+      if (tier === "ultra-low") return 18;
+      return 16;
     }
 
     function recordStall(didStall) {
@@ -7824,6 +7824,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     let tickTimer = null;
     let initGuardTimer = null;
     let activeAbort = new AbortController();
+    let consecutiveMidErrors = 0;
     const tracks = [];
     const loadedSegSets = new Map();
 
@@ -7970,7 +7971,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           if (seg.startSec > targetEndTime && batch.length > 0) break;
           if (!loaded.has(seg.index)) {
             batch.push(seg);
-            const maxBatch = (sbAhead < 4 && TaiAI.getNetworkTier() !== "ultra-low") ? 2 : 1;
+            const maxBatch = (sbAhead < 8 && TaiAI.getNetworkTier() !== "ultra-low") ? 2 : 1;
             if (batch.length >= maxBatch) break;
           }
         }
@@ -7996,6 +7997,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           await safeAppend(track, bufs[i]);
           loaded.add(batch[i].index);
         }
+        consecutiveMidErrors = 0;
 
         if (onHud) {
           const newAhead = getBufferedAheadSec(mediaEl);
@@ -8005,8 +8007,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         if (destroyed || (err && err.name === "AbortError")) return;
         if (!started) {
           failBeforeStart(err);
-        } else if (onMidError) {
-          onMidError(err);
+        } else {
+          consecutiveMidErrors += 1;
+          if (consecutiveMidErrors <= 2) {
+            await new Promise((r) => setTimeout(r, 450 * consecutiveMidErrors));
+          } else if (onMidError) {
+            onMidError(err);
+          }
         }
       } finally {
         track.pumping = false;
@@ -8104,50 +8111,27 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
     return { destroy, isManaged };
   }
 
-  // 非MSE再生（通常MP4等）向けの10秒先読みバッファ監視＆エッジウォーム
-  function createDirect10sMonitor(mediaEl, fmt, mirror, { targetAheadSec = 10, onHud = null } = {}) {
+  // 非MSE再生（通常MP4等）向けの軽量バッファ監視（帯域競合する二重fetchを廃止して途切れ防止）
+  function createDirect10sMonitor(mediaEl, fmt, mirror, { targetAheadSec = 16, onHud = null } = {}) {
     let destroyed = false;
-    let lastWarmedBucket = -1;
-    let warmAbort = null;
-    const totalBytes = Number((mirror && mirror.contentLength) || (fmt && fmt.contentLength) || 0);
-    const durSec = Number((mirror && mirror.approxDurationMs) || (fmt && fmt.approxDurationMs) || 0) / 1000;
-    const bytesPerSec = (totalBytes > 0 && durSec > 0)
-      ? (totalBytes / durSec)
-      : (Number((mirror && mirror.bitrate) || (fmt && fmt.bitrate) || 0) / 8);
 
     function tick() {
       if (destroyed) return;
       const ahead = getBufferedAheadSec(mediaEl);
-      if (onHud) onHud(`⚡ 10秒先読み: +${ahead.toFixed(1)}s`);
-      if (ahead >= targetAheadSec || !bytesPerSec || bytesPerSec <= 0 || !mirror || !mirror.url || fmt.isVariableQuality) return;
-      if (TaiAI.getNetworkTier() === "offline") return;
-      const ct = mediaEl.currentTime || 0;
-      const bucket = Math.floor(ct / 5);
-      if (bucket === lastWarmedBucket) return;
-      lastWarmedBucket = bucket;
-      // 次の10秒先ウィンドウの先頭小チャンクを先行ウォーム（帯域浪費しないよう256KB上限）
-      const startB = Math.floor((ct + Math.max(2, ahead)) * bytesPerSec);
-      const spanB = Math.min(262144, Math.max(65536, Math.floor(10 * bytesPerSec * 0.25)));
-      const endB = totalBytes > 0 ? Math.min(totalBytes - 1, startB + spanB) : (startB + spanB);
-      if (totalBytes > 0 && startB >= totalBytes - 1) return;
-      if (warmAbort) { try { warmAbort.abort(); } catch (_) {} }
-      warmAbort = new AbortController();
-      fetchRangeArrayBuffer(mirror.url, startB, endB, { timeoutMs: TaiAI.probeTimeoutMs(), signal: warmAbort.signal }).catch(() => {});
+      if (onHud) onHud(`⚡ バッファ: +${ahead.toFixed(1)}s`);
     }
 
-    const onSeek = () => { lastWarmedBucket = -1; tick(); };
-    const timer = setInterval(tick, 700);
+    const timer = setInterval(tick, 900);
     mediaEl.addEventListener("timeupdate", tick);
-    mediaEl.addEventListener("seeking", onSeek);
+    mediaEl.addEventListener("seeking", tick);
 
     return {
       destroy() {
         if (destroyed) return;
         destroyed = true;
         clearInterval(timer);
-        if (warmAbort) { try { warmAbort.abort(); } catch (_) {} }
         mediaEl.removeEventListener("timeupdate", tick);
-        mediaEl.removeEventListener("seeking", onSeek);
+        mediaEl.removeEventListener("seeking", tick);
       }
     };
   }
@@ -10064,11 +10048,26 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       prev.last=e.target.currentTime||0;
     }
   },true);
+  let lastPosSavedVideoId = "";
+  let lastPosSavedBucket = -1;
   document.addEventListener("timeupdate",e=>{
     if(e.target.id!=="kt-video"||currentView!=="watch"||!currentVideoId)return;
-    const t=e.target.currentTime; if(Math.floor(t)%5===0)libraryPosition(currentVideoId,t,e.target.duration);
+    const t=e.target.currentTime;
+    const bucket=Math.floor(t/5);
+    if(currentVideoId!==lastPosSavedVideoId||bucket!==lastPosSavedBucket){
+      lastPosSavedVideoId=currentVideoId;
+      lastPosSavedBucket=bucket;
+      libraryPosition(currentVideoId,t,e.target.duration);
+    }
     const v=currentVideoMeta(e.target);
-    const session=watchSessions.get(e.target);if(session&& !e.target.paused){const delta=Math.max(0,Math.min(30,t-session.last));if(delta>=1){analyticsEvent("watch",v,{seconds:delta,kind:"video",source:"horizontal"});session.last=t;}}
+    const session=watchSessions.get(e.target);
+    if(session&&!e.target.paused){
+      const delta=Math.max(0,Math.min(30,t-session.last));
+      if(delta>=5){
+        analyticsEvent("watch",v,{seconds:delta,kind:"video",source:"horizontal"});
+        session.last=t;
+      }
+    }
     if(Number.isFinite(e.target.duration)&&e.target.duration>0&&t/e.target.duration>=.9&&!session?.completed){if(session)session.completed=true;analyticsEvent("complete",v,{kind:"video",source:"horizontal"});}
   },true);
   document.addEventListener("ended",e=>{if(e.target.id==="kt-video"&&currentVideoId)analyticsEvent("complete",currentVideoMeta(e.target),{kind:"video",source:"horizontal"});},true);
@@ -13274,7 +13273,12 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
       });
     }
 
+    let stallNudgeTimer = null;
     function clearStallWatchdog() {
+      if (stallNudgeTimer) {
+        clearTimeout(stallNudgeTimer);
+        stallNudgeTimer = null;
+      }
       if (stallWatchdogTimer) {
         clearTimeout(stallWatchdogTimer);
         stallWatchdogTimer = null;
@@ -13460,10 +13464,46 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         }
       }
 
+      function nudgePlaybackAcrossHole() {
+        try {
+          const ct = videoEl.currentTime || 0;
+          const b = videoEl.buffered;
+          if (b && b.length > 0) {
+            for (let i = 0; i < b.length; i++) {
+              const s = b.start(i);
+              const e = b.end(i);
+              if (s > ct + 0.04 && s - ct <= 2.5 && e > s + 0.2) {
+                videoEl.currentTime = s + 0.05;
+                if (activeAudioUrl && audioEl.src) { try { audioEl.currentTime = s + 0.05; } catch (_) {} }
+                break;
+              }
+            }
+          }
+          if (activeMode === "hls" && activeHlsInstance) {
+            try {
+              if (activeHlsInstance.autoLevelEnabled && activeHlsInstance.currentLevel > 0) {
+                activeHlsInstance.nextAutoLevel = Math.max(0, activeHlsInstance.currentLevel - 1);
+              }
+              activeHlsInstance.startLoad(videoEl.currentTime || -1);
+            } catch (_) {}
+          }
+          if (!videoEl.paused) videoEl.play().catch(() => {});
+        } catch (_) {}
+      }
+
       function armStallWatchdog() {
         clearStallWatchdog();
         if (activeMode === "audio" || activeMode === "embed" || videoEl.paused || videoEl.ended || viewSeqToken !== reqToken) return;
         const startPos = videoEl.currentTime || 0;
+        // 第1段階(3.5秒): リロードせずバッファの隙間スキップ＆HLS再ロードで滑らかに復帰を試みる
+        stallNudgeTimer = setTimeout(() => {
+          stallNudgeTimer = null;
+          if (viewSeqToken !== reqToken || currentView !== "watch" || activeMode === "audio" || activeMode === "embed") return;
+          if (!videoEl.paused && !videoEl.ended && Math.abs((videoEl.currentTime || 0) - startPos) < 0.12) {
+            nudgePlaybackAcrossHole();
+          }
+        }, 3500);
+        // 第2段階: それでも完全に止まっている場合のみ再接続または別エンジンへ自動切替
         stallWatchdogTimer = setTimeout(() => {
           stallWatchdogTimer = null;
           if (viewSeqToken !== reqToken || currentView !== "watch" || activeMode === "audio" || activeMode === "embed") return;
@@ -14389,6 +14429,36 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         const fmt = activeFormatList[activeFormatIdx];
         const resumePos = videoEl.currentTime || 0;
 
+        // HLSモード専用の途切れ・エラー復旧（URL再取得→再接続→ダメなら次方式へ自動切替）
+        if (activeMode === "hls") {
+          if (activeHlsInstance && fromStall) {
+            try {
+              activeHlsInstance.recoverMediaError();
+              activeHlsInstance.startLoad(resumePos > 0.5 ? resumePos : -1);
+            } catch (_) {}
+          }
+          if (streamRefreshCount < 2) {
+            isRecovering = true;
+            streamRefreshCount += 1;
+            statusEl.style.display = "block";
+            statusEl.textContent = `HLSストリームを再接続中 (${streamRefreshCount}/2)...`;
+            try {
+              const refreshed = await resolveDirectStreams(videoId, { forceRefresh: true });
+              if (viewSeqToken !== reqToken || currentView !== "watch" || currentVideoId !== videoId) { isRecovering = false; return; }
+              if (refreshed && refreshed.hlsManifestUrl) {
+                streamInfo = refreshed;
+                isRecovering = false;
+                await activateHlsMode(resumePos > 0.5, true);
+                return;
+              }
+            } catch (_) {}
+            isRecovering = false;
+          }
+          if (relayToNextWorkingEngine("HLS途切れ自動切替")) return;
+          activateEmbedMode(resumePos);
+          return;
+        }
+
         if (isMseActive && !mseDisabledForSession && fmt) {
           mseDisabledForSession = true;
           if (!hasStartedPlayback && relayToNextWorkingEngine("MSEエラー")) return;
@@ -14442,10 +14512,13 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           isRecovering = false;
         }
 
-        // 再生開始前に全直接ルートが失敗した場合のみ、最終手段として埋め込みへ自動フォールバック
-        if (!hasStartedPlayback) {
+        // 再生途中でも全ミラー・再取得が失敗した場合は次の再生方式へ自動カスケードして視聴を継続
+        if (relayToNextWorkingEngine(hasStartedPlayback ? "途切れ自動切替" : "再生切替")) {
+          return;
+        }
+        if (!hasStartedPlayback || fromStall) {
           activateEmbedMode(resumePos);
-          showToast("直接ストリームが制限されているため埋め込み再生へ切り替えました");
+          showToast("ストリームが不安定なため埋め込み再生へ切り替えました");
           return;
         }
 
@@ -14504,6 +14577,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 
       videoEl.addEventListener("error", () => {
         if ((!videoEl.getAttribute("src") && !videoEl.srcObject) || activeMode === "audio" || activeMode === "embed") return;
+        // hls.js稼働中はhls.js独自のエラー復旧に任せる（二重破壊を防止）
+        if (activeMode === "hls" && activeHlsInstance) return;
         recoverVideoKeepingQuality(false, false);
       });
       audioEl.addEventListener("error", () => {
@@ -14585,12 +14660,20 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
         updateSoundUnlockUi();
       });
       videoEl.addEventListener("waiting", () => {
-        if (activeAudioUrl) audioEl.pause();
+        // 実際にフレーム不足(readyState < 3)の時のみ分離音声を一時停止（微細な揺れでの音切れを防止）
+        if (activeAudioUrl && videoEl.readyState < 3) {
+          try { audioEl.pause(); } catch (_) {}
+        }
         armStallWatchdog();
       });
       videoEl.addEventListener("stalled", () => {
-        if (activeAudioUrl) audioEl.pause();
-        armStallWatchdog();
+        // HTML5のstalledはバッファ十分でも通常発火するため、音声を強制停止せず残バッファ不足時のみ監視起動
+        if (getBufferedAheadSec(videoEl) < 1.2) {
+          if (activeAudioUrl && videoEl.readyState < 3) {
+            try { audioEl.pause(); } catch (_) {}
+          }
+          armStallWatchdog();
+        }
       });
       videoEl.addEventListener("pause", () => {
         clearStallWatchdog();
@@ -14632,9 +14715,22 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
             if (!audioEl.paused) audioEl.pause();
             return;
           }
-          if (audioEl.paused && audioEl.readyState >= 2 && !audioBlockedByPolicy) syncAndPlaySeparateAudio();
-          else if (Math.abs((audioEl.currentTime || 0) - (videoEl.currentTime || 0)) > 0.35) {
-            try { audioEl.currentTime = videoEl.currentTime; } catch (_) {}
+          if (audioEl.paused && audioEl.readyState >= 2 && !audioBlockedByPolicy) {
+            syncAndPlaySeparateAudio();
+          } else if (!audioEl.paused) {
+            const baseRate = videoEl.playbackRate || 1;
+            const drift = (audioEl.currentTime || 0) - (videoEl.currentTime || 0);
+            const absDrift = Math.abs(drift);
+            if (absDrift > 0.75) {
+              try { audioEl.currentTime = videoEl.currentTime; } catch (_) {}
+              if (audioEl.playbackRate !== baseRate) audioEl.playbackRate = baseRate;
+            } else if (absDrift > 0.14) {
+              // 音切れさせずに再生速度±4%で滑らかにリップシンク補正
+              const adj = baseRate * (drift > 0 ? 0.96 : 1.04);
+              if (Math.abs(audioEl.playbackRate - adj) > 0.005) audioEl.playbackRate = adj;
+            } else if (absDrift < 0.08 && audioEl.playbackRate !== baseRate) {
+              audioEl.playbackRate = baseRate;
+            }
           }
         }
       });
@@ -14804,16 +14900,24 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
             enableWorker: true,
             lowLatencyMode: hlsIsLive,
             liveSyncDurationCount: 3,
-            liveMaxLatencyDurationCount: 8,
-            maxBufferLength: hlsIsLive ? 14 : (TaiAI.targetBufferAheadSec() + 4),
-            maxMaxBufferLength: 24,
-            backBufferLength: hlsIsLive ? 10 : 20,
-            manifestLoadingTimeOut: 5000,
+            liveMaxLatencyDurationCount: 10,
+            maxBufferLength: hlsIsLive ? 20 : Math.max(24, TaiAI.targetBufferAheadSec() + 12),
+            maxMaxBufferLength: hlsIsLive ? 40 : 60,
+            maxBufferHole: 1.5,
+            highBufferWatchdogPeriod: 2,
+            nudgeOffset: 0.2,
+            nudgeMaxRetry: 5,
+            backBufferLength: hlsIsLive ? 12 : 30,
+            capLevelToPlayerSize: true,
+            abrBandWidthFactor: 0.85,
+            abrBandWidthUpFactor: 0.7,
+            manifestLoadingTimeOut: 6000,
             manifestLoadingMaxRetry: 2,
-            levelLoadingTimeOut: 5000,
-            levelLoadingMaxRetry: 2,
-            fragLoadingTimeOut: 6000,
-            fragLoadingMaxRetry: 2,
+            levelLoadingTimeOut: 8000,
+            levelLoadingMaxRetry: 3,
+            fragLoadingTimeOut: 10000,
+            fragLoadingMaxRetry: 4,
+            fragLoadingRetryDelay: 800,
             startLevel: -1
           });
           activeHlsInstance = hls;
@@ -14855,20 +14959,37 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
           });
 
           let hlsNetRetries = 0;
+          let hlsMediaRetries = 0;
+          hls.on(HlsLib.Events.FRAG_LOADED, () => {
+            if (viewSeqToken !== reqToken || activeHlsInstance !== hls) return;
+            hlsNetRetries = 0;
+            hlsMediaRetries = 0;
+          });
           hls.on(HlsLib.Events.ERROR, (_ev, data) => {
             if (viewSeqToken !== reqToken || activeHlsInstance !== hls) return;
-            if (data && data.fatal) {
-              if (data.type === HlsLib.ErrorTypes.NETWORK_ERROR && hlsNetRetries < 1) {
-                hlsNetRetries += 1;
-                try { hls.startLoad(); return; } catch (_) {}
-              } else if (data.type === HlsLib.ErrorTypes.MEDIA_ERROR && hlsNetRetries < 1) {
-                hlsNetRetries += 1;
-                try { hls.recoverMediaError(); return; } catch (_) {}
+            if (!data) return;
+            if (!data.fatal) {
+              if (data.details === "bufferStalledError" || data.details === "bufferNudgeOnStall") {
+                nudgePlaybackAcrossHole();
               }
-              TaiAI.recordEngineOutcome("hls", false, performance.now() - engineStartTs);
-              stopStreamEngine();
-              if (!relayToNextWorkingEngine("HLSエラー")) activateEmbedMode(videoEl.currentTime || 0);
+              return;
             }
+            if (data.type === HlsLib.ErrorTypes.NETWORK_ERROR && hlsNetRetries < 3) {
+              hlsNetRetries += 1;
+              setBufHud(`📡 HLS再接続中 (${hlsNetRetries}/3)...`, true);
+              try { hls.startLoad(videoEl.currentTime > 0.5 ? videoEl.currentTime : -1); return; } catch (_) {}
+            } else if (data.type === HlsLib.ErrorTypes.MEDIA_ERROR && hlsMediaRetries < 3) {
+              hlsMediaRetries += 1;
+              setBufHud(`📡 HLSデコード修復中 (${hlsMediaRetries}/3)...`, true);
+              try {
+                if (hlsMediaRetries === 2 && typeof hls.swapAudioCodec === "function") hls.swapAudioCodec();
+                hls.recoverMediaError();
+                return;
+              } catch (_) {}
+            }
+            TaiAI.recordEngineOutcome("hls", false, performance.now() - engineStartTs);
+            stopStreamEngine();
+            if (!relayToNextWorkingEngine("HLSエラー")) activateEmbedMode(videoEl.currentTime || 0);
           });
 
           hls.loadSource(streamInfo.hlsManifestUrl);
