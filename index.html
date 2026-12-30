@@ -3871,7 +3871,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
   }
 }
 </style>
-<meta name="taitube-build" content="v6.5-nekotube-network-redundancy-crossdevice-cleanup">
+<meta name="taitube-build" content="v6.6-nekotube-hud-seek-keyboard-bell-bugfixes">
 </head>
 <body>
 
@@ -12671,8 +12671,9 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
       if (!dur) { seekMarksEl.innerHTML = ""; return; }
       const marks = [];
       (sponsorSegments || []).forEach((seg) => {
-        if (seg && seg.segment && seg.segment[0] >= 0) {
-          const p = Math.min(100, (seg.segment[0] / dur) * 100);
+        const segStart = (seg && Number.isFinite(seg.start)) ? seg.start : (seg && seg.segment && Number.isFinite(seg.segment[0]) ? seg.segment[0] : -1);
+        if (segStart >= 0 && segStart < dur) {
+          const p = Math.min(100, (segStart / dur) * 100);
           marks.push(`<span class="yt-seek-mark" style="left:${p.toFixed(2)}%" title="スポンサー区間"></span>`);
         }
       });
@@ -12747,7 +12748,8 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
     const goPrevVideo = () => {
       if (activePlaylistId && playlistQueue.length > 1) { playPlaylistOffset(-1); return; }
       if (viewHistory.length > 0) { backBtn.click(); return; }
-      safeSetTime(videoEl, 0);
+      try { videoEl.currentTime = 0; } catch (_) {}
+      if (activeAudioUrl && audioEl && audioEl.src) { try { audioEl.currentTime = 0; } catch (_) {} }
       showToast("先頭に戻りました");
     };
     const goNextVideo = () => {
@@ -12827,6 +12829,11 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
       const v = hudSleepSel.value;
       if (v === "end") {
         sleepAtEnd = true;
+        if (videoEl.loop) {
+          videoEl.loop = false;
+          if (audioEl) audioEl.loop = false;
+          if (hudLoopVal) hudLoopVal.textContent = "オフ";
+        }
         showToast("スリープタイマー: この動画の終了時に停止します");
       } else if (Number(v) > 0) {
         const mins = Number(v);
@@ -13256,8 +13263,13 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
         activateEmbedMode(sec);
       } else {
         const tEl = activeMode === "audio" ? audioOnlyEl : videoEl;
-        safeSetTime(tEl, sec);
-        if (activeAudioUrl && audioEl.src) safeSetTime(audioEl, sec);
+        if (sec <= 0.5) {
+          try { tEl.currentTime = sec; } catch (_) {}
+          if (activeAudioUrl && audioEl.src) { try { audioEl.currentTime = sec; } catch (_) {} }
+        } else {
+          safeSetTime(tEl, sec);
+          if (activeAudioUrl && audioEl.src) safeSetTime(audioEl, sec);
+        }
         tEl.play().catch(() => {});
       }
       showToast(`${tsBtn.textContent} に移動しました`);
@@ -13268,6 +13280,12 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
       if (currentView !== "watch" || viewSeqToken !== reqToken) return;
       if (e.target && e.target.closest && e.target.closest("input,textarea,select,[contenteditable]")) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key === "Escape" && playerBoxEl && playerBoxEl.classList.contains("neko-pseudo-fs")) {
+        e.preventDefault();
+        nekoToggleFullscreen(playerBoxEl, videoEl);
+        return;
+      }
+      if (hudScreenLocked) return;
       if (e.key === "t" || e.key === "T") {
         e.preventDefault();
         toggleTheaterMode();
@@ -13275,6 +13293,14 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
       }
       const targetEl = activeMode === "audio" ? audioOnlyEl : videoEl;
       if (activeMode === "embed") return;
+      const seekTo = (nextSec) => {
+        const dur = Number.isFinite(targetEl.duration) && targetEl.duration > 0 ? targetEl.duration : Infinity;
+        const clamped = Math.max(0, Math.min(dur, nextSec));
+        try { targetEl.currentTime = clamped; } catch (_) {}
+        if (activeMode !== "audio" && activeAudioUrl && audioEl && audioEl.src) {
+          try { audioEl.currentTime = clamped; } catch (_) {}
+        }
+      };
       if (e.key === " " || e.key === "k" || e.key === "K") {
         e.preventDefault();
         if (targetEl.paused) targetEl.play().catch(() => {}); else targetEl.pause();
@@ -13284,16 +13310,16 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
         if (activeMode !== "audio" && audioEl) audioEl.muted = targetEl.muted;
       } else if (e.key === "j" || e.key === "J") {
         e.preventDefault();
-        try { targetEl.currentTime = Math.max(0, (targetEl.currentTime || 0) - 10); } catch (_) {}
+        seekTo((targetEl.currentTime || 0) - 10);
       } else if (e.key === "l" || e.key === "L") {
         e.preventDefault();
-        try { targetEl.currentTime = (targetEl.currentTime || 0) + 10; } catch (_) {}
+        seekTo((targetEl.currentTime || 0) + 10);
       } else if (e.key === "ArrowLeft") {
         e.preventDefault();
-        try { targetEl.currentTime = Math.max(0, (targetEl.currentTime || 0) - 5); } catch (_) {}
+        seekTo((targetEl.currentTime || 0) - 5);
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
-        try { targetEl.currentTime = (targetEl.currentTime || 0) + 5; } catch (_) {}
+        seekTo((targetEl.currentTime || 0) + 5);
       } else if (e.key === "ArrowUp") {
         e.preventDefault();
         const v = Math.min(1, Math.round(((targetEl.volume || 0) + 0.05) * 100) / 100);
@@ -13307,7 +13333,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
         if (activeMode !== "audio" && audioEl) audioEl.volume = v;
       } else if (e.key >= "0" && e.key <= "9" && Number.isFinite(targetEl.duration) && targetEl.duration > 0) {
         e.preventDefault();
-        try { targetEl.currentTime = (Number(e.key) / 10) * targetEl.duration; } catch (_) {}
+        seekTo((Number(e.key) / 10) * targetEl.duration);
       } else if ((e.key === "f" || e.key === "F") && activeMode !== "audio") {
         e.preventDefault();
         nekoToggleFullscreen(playerBoxEl, videoEl);
@@ -13440,6 +13466,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
         if (viewSeqToken !== reqToken || currentView !== "watch" || !Array.isArray(segs)) return;
         sponsorSegments = segs;
         updateSbToggleUi();
+        renderSeekMarks();
       }).catch(() => {});
       TaiExternal.fetchRydVotes(videoId).then((votes) => {
         if (viewSeqToken !== reqToken || currentView !== "watch" || !votes || !rydSlotEl) return;
@@ -13543,6 +13570,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
               return `${pre}<button type="button" class="yt-ts-link" data-sec="${sec}" style="background:none;border:none;padding:0;font:inherit;">${ts}</button>`;
             });
           descEl.innerHTML = safeHtml;
+          renderSeekMarks();
         } else if (isFinalMeta) {
           descEl.textContent = "説明はありません。";
         }
@@ -14881,6 +14909,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
           opt.textContent = f.label + (f.audioUrl && !f.hasAudio ? " (音声同期)" : "") + mTag;
           qualSelect.appendChild(opt);
         });
+        syncHudQualMirror();
       }
 
       const mseCapableList = () => ((streamInfo && streamInfo.hqList) || []).filter((f) => {
@@ -16470,6 +16499,9 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
       if (suggestBoxEl && suggestBoxEl.classList.contains("show") && !searchForm.contains(e.target)) {
         hideSuggestions();
       }
+      document.querySelectorAll(".yt-bell-menu.show").forEach((m) => {
+        if (!m.parentElement || !m.parentElement.contains(e.target)) m.classList.remove("show");
+      });
     });
     searchClearBtn.addEventListener("click", () => {
       searchInput.value = "";
@@ -16582,7 +16614,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
   // 保守・トラブルシュート用 読み取り専用診断インターフェース (DevTools: TaiTubeDebug)
   try {
     const nekoDebugApi = Object.freeze({
-      version: "6.5",
+      version: "6.6",
       departments: 15,
       getExternalStatus: () => ({
         config: TaiExternal.getConfig(),
