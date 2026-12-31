@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<title>nekotube</title>
-<meta name="apple-mobile-web-app-title" content="nekotube">
+<title>神戸グルメガイド｜地元編集部厳選の洋食・中華・スイーツ特集</title>
+<meta name="apple-mobile-web-app-title" content="神戸グルメガイド">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#0f141b">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#faf7f2">
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230f141b'/%3E%3Cpath d='M30 68L40 24L74 52H106L140 24L150 68Z' fill='%23ff0033'/%3E%3Crect x='18' y='52' width='144' height='92' rx='28' fill='%23ff0033'/%3E%3Cpath d='M75 76L116 98L75 120Z' fill='%23ffffff'/%3E%3C/svg%3E">
 <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22nekotube%22%2C%22short_name%22%3A%22nekotube%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230f141b%22%2C%22theme_color%22%3A%22%230f141b%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%2520viewBox%3D%270%25200%2520180%2520180%27%253E%253Crect%2520width%3D%27180%27%2520height%3D%27180%27%2520rx%3D%2740%27%2520fill%3D%27%25230f141b%27%2F%253E%253Cpath%2520d%3D%27M30%252068L40%252024L74%252052H106L140%252024L150%252068Z%27%2520fill%3D%27%2523ff0033%27%2F%253E%253Crect%2520x%3D%2718%27%2520y%3D%2752%27%2520width%3D%27144%27%2520height%3D%2792%27%2520rx%3D%2728%27%2520fill%3D%27%2523ff0033%27%2F%253E%253Cpath%2520d%3D%27M75%252076L116%252098L75%2520120Z%27%2520fill%3D%27%2523ffffff%27%2F%253E%253C%2Fsvg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%7D%5D%7D">
-<meta property="og:title" content="nekotube">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 28'%3E%3Cpath d='M5 10L7 1.8L14.5 7.2H21.5L29 1.8L31 10Z' fill='%23ff0033'/%3E%3Crect x='2' y='6.5' width='32' height='19.5' rx='6.2' fill='%23ff0033'/%3E%3Cpath d='M7.4 7.6L8.3 3.9L12.1 6.8Z' fill='%23ff8da3'/%3E%3Cpath d='M28.6 7.6L27.7 3.9L23.9 6.8Z' fill='%23ff8da3'/%3E%3Cpath d='M15 11.8L23 16.2L15 20.6Z' fill='%23ffffff'/%3E%3C/svg%3E">
+<meta property="og:title" content="神戸グルメガイド｜地元編集部厳選の洋食・中華・スイーツ特集">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%231e3a5f'/%3E%3Cpath d='M12 9v8a3 3 0 0 0 3 3v7M15 9v6M12 9v6M23 9c0 5-2 7-2 11v7' stroke='%23f3d5a5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://www.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://youtubei.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://i.ytimg.com" crossorigin>
@@ -3992,10 +3992,602 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
     grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
   }
 }
+
+/* === 神戸グルメガイド カモフラージュゲート === */
+body.kobe-decoy-active {
+  background: #faf7f2 !important;
+  color: #1f2937 !important;
+  overflow: hidden !important;
+}
+body.kobe-decoy-active > *:not(#kobe-decoy-root) {
+  display: none !important;
+}
+#kobe-decoy-root {
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  background: #faf7f2;
+  color: #1f2937;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.65;
+}
+#kobe-decoy-root * {
+  box-sizing: border-box;
+}
+.kb-serif {
+  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Shippori Mincho", Georgia, serif;
+}
+.kb-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(250, 247, 242, 0.94);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid #e6dfd5;
+}
+.kb-header-inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.kb-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #1e3a5f;
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+.kb-brand-title {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #1e3a5f;
+}
+.kb-brand-sub {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: #9a6b42;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+.kb-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.kb-nav a {
+  color: #4b5563;
+  text-decoration: none;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: color 0.15s;
+}
+.kb-nav a:hover {
+  color: #b45309;
+}
+.kb-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.kb-search-box {
+  display: flex;
+  align-items: center;
+  background: #ffffff;
+  border: 1px solid #ddd4c7;
+  border-radius: 999px;
+  padding: 5px 12px;
+  gap: 6px;
+}
+.kb-search-box input {
+  border: none;
+  outline: none;
+  background: transparent;
+  font-size: 13px;
+  color: #1f2937;
+  width: 150px;
+}
+.kb-search-box input::placeholder {
+  color: #9ca3af;
+}
+.kb-signup-btn {
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  background: #1e3a5f;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 18px;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+  transition: background 0.16s, transform 0.12s;
+  white-space: nowrap;
+}
+.kb-signup-btn:hover {
+  background: #284c7a;
+}
+.kb-signup-btn:active {
+  transform: scale(0.98);
+}
+.kb-main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 26px 20px 64px;
+}
+.kb-hero {
+  background: linear-gradient(135deg, #ffffff 0%, #f5ede1 100%);
+  border: 1px solid #e6dfd5;
+  border-radius: 20px;
+  padding: 28px 30px;
+  display: grid;
+  grid-template-columns: 1.25fr 0.95fr;
+  gap: 26px;
+  align-items: center;
+  margin-bottom: 30px;
+  box-shadow: 0 8px 28px rgba(30, 58, 95, 0.05);
+}
+.kb-hero-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #b45309;
+  background: #fef3c7;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+.kb-hero h1 {
+  margin: 0 0 12px;
+  font-size: 27px;
+  line-height: 1.38;
+  color: #1e3a5f;
+  font-weight: 800;
+}
+.kb-hero p {
+  margin: 0 0 18px;
+  font-size: 14.5px;
+  color: #4b5563;
+}
+.kb-hero-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.kb-btn-outline {
+  appearance: none;
+  border: 1px solid #c9b9a6;
+  background: #ffffff;
+  color: #1e3a5f;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 9px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+.kb-btn-outline:hover {
+  background: #f5ede1;
+  border-color: #b45309;
+}
+.kb-hero-art {
+  background: #1e3a5f;
+  border-radius: 16px;
+  padding: 16px;
+  color: #faf7f2;
+  position: relative;
+  overflow: hidden;
+  min-height: 205px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.kb-hero-art-caption {
+  font-size: 11.5px;
+  color: #e6d5b8;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 8px;
+}
+.kb-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.kb-section-head h2 {
+  margin: 0;
+  font-size: 20px;
+  color: #1e3a5f;
+  font-weight: 800;
+}
+.kb-section-sub {
+  font-size: 12.5px;
+  color: #6b7280;
+}
+.kb-area-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+.kb-area-tab {
+  appearance: none;
+  border: 1px solid #ddd4c7;
+  background: #ffffff;
+  color: #4b5563;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 15px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.kb-area-tab:hover {
+  border-color: #b45309;
+  color: #b45309;
+}
+.kb-area-tab.active {
+  background: #b45309;
+  border-color: #b45309;
+  color: #ffffff;
+}
+.kb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(255px, 1fr));
+  gap: 18px;
+  margin-bottom: 36px;
+}
+.kb-card {
+  background: #ffffff;
+  border: 1px solid #e6dfd5;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: transform 0.16s, box-shadow 0.16s, border-color 0.16s;
+}
+.kb-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(30, 58, 95, 0.08);
+  border-color: #d6c5b0;
+}
+.kb-card-thumb {
+  height: 146px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 14px;
+}
+.kb-card-badge {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #1e3a5f;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.kb-card-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.kb-card-cat {
+  font-size: 11px;
+  font-weight: 700;
+  color: #b45309;
+  margin-bottom: 4px;
+}
+.kb-card-title {
+  margin: 0 0 8px;
+  font-size: 15.5px;
+  line-height: 1.42;
+  color: #1f2937;
+  font-weight: 700;
+}
+.kb-card-desc {
+  margin: 0 0 12px;
+  font-size: 12.8px;
+  color: #6b7280;
+  flex: 1;
+}
+.kb-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #6b7280;
+  border-top: 1px solid #f0ebe3;
+  padding-top: 9px;
+}
+.kb-column-strip {
+  background: #ffffff;
+  border: 1px solid #e6dfd5;
+  border-radius: 18px;
+  padding: 22px 24px;
+  margin-bottom: 28px;
+}
+.kb-column-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 12px;
+}
+.kb-column-item {
+  background: #faf7f2;
+  border-radius: 12px;
+  padding: 14px 16px;
+  border: 1px solid #ede6dc;
+}
+.kb-column-item h3 {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: #1e3a5f;
+}
+.kb-column-item p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #4b5563;
+}
+.kb-member-box {
+  background: linear-gradient(135deg, #1e3a5f 0%, #2b4c76 100%);
+  color: #faf7f2;
+  border-radius: 18px;
+  padding: 24px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.kb-member-box h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  color: #ffffff;
+}
+.kb-member-box p {
+  margin: 0;
+  font-size: 13px;
+  color: #dbe6f3;
+}
+.kb-member-btn {
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  background: #e6a955;
+  color: #1a2433;
+  font-size: 13.5px;
+  font-weight: 800;
+  padding: 11px 22px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+.kb-member-btn:hover {
+  background: #f0ba6d;
+}
+.kb-footer {
+  border-top: 1px solid #e6dfd5;
+  padding: 22px 20px 36px;
+  text-align: center;
+  font-size: 12px;
+  color: #6b7280;
+  background: #f5efe6;
+}
+.kb-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000000;
+  background: rgba(17, 24, 39, 0.56);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.kb-modal-backdrop.open {
+  display: flex;
+}
+.kb-modal {
+  background: #ffffff;
+  color: #1f2937;
+  width: 100%;
+  max-width: 580px;
+  max-height: 86vh;
+  overflow-y: auto;
+  border-radius: 18px;
+  padding: 24px 26px;
+  box-shadow: 0 22px 54px rgba(15, 23, 42, 0.28);
+  position: relative;
+}
+.kb-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #e5e7eb;
+  background: #f9fafb;
+  color: #374151;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.kb-modal-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  background: #faf7f2;
+  border: 1px solid #ebe3d7;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-top: 16px;
+  font-size: 12.5px;
+}
+@media (max-width: 820px) {
+  .kb-hero { grid-template-columns: 1fr; padding: 20px; }
+  .kb-nav { display: none; }
+  .kb-column-grid { grid-template-columns: 1fr; }
+  .kb-search-box input { width: 115px; }
+}
+
 </style>
-<meta name="taitube-build" content="v7.6-resilience-resume-fix">
+<meta name="taitube-build" content="v7.8-kobe-decoy-gate">
 </head>
-<body>
+<body class="kobe-decoy-active">
+<div id="kobe-decoy-root" role="region" aria-label="神戸グルメガイド">
+  <header class="kb-header">
+    <div class="kb-header-inner">
+      <button type="button" class="kb-brand" id="kb-brand-top">
+        <svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <rect width="36" height="36" rx="10" fill="#1e3a5f"/>
+          <path d="M12 9v8a3 3 0 0 0 3 3v7M15 9v6M12 9v6M23 9c0 5-2 7-2 11v7" stroke="#f3d5a5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>
+          <span class="kb-brand-title kb-serif">神戸グルメガイド</span>
+          <span class="kb-brand-sub">Kobe Culinary Journal</span>
+        </span>
+      </button>
+      <nav class="kb-nav" aria-label="カテゴリ">
+        <a href="#kb-sec-spots" id="kb-nav-feature">特集</a>
+        <a href="#kb-sec-spots" id="kb-nav-area">エリア別</a>
+        <a href="#kb-sec-column" id="kb-nav-column">編集部コラム</a>
+      </nav>
+      <div class="kb-header-actions">
+        <div class="kb-search-box">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#8b735b" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input type="search" id="kb-search-input" placeholder="神戸牛・豚まん・洋食..." aria-label="神戸グルメを検索">
+        </div>
+        <button type="button" class="kb-signup-btn" id="kobe-decoy-signup-btn">新規登録</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="kb-main">
+    <section class="kb-hero">
+      <div>
+        <span class="kb-hero-kicker">2026年 地元編集部ピックアップ</span>
+        <h1 class="kb-serif">港町・神戸で味わう、<br>老舗洋食と南京町の絶品めぐり</h1>
+        <p>三宮・元町の歴史ある洋食店から、湯気あふれる南京町の豚まん、北野の焼きたてパン、灘五郷の酒蔵グルメまで。神戸市内のおすすめ名店をエリア別にまとめました。</p>
+        <div class="kb-hero-btns">
+          <button type="button" class="kb-btn-outline" id="kb-open-feature-btn">今週の特集を読む</button>
+          <button type="button" class="kb-btn-outline" id="kb-jump-sannomiya">三宮・元町を見る</button>
+        </div>
+      </div>
+      <div class="kb-hero-art" aria-hidden="true">
+        <svg viewBox="0 0 360 155" width="100%" height="145" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="kbSky" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#274973"/>
+              <stop offset="100%" stop-color="#1b3557"/>
+            </linearGradient>
+          </defs>
+          <rect width="360" height="155" rx="10" fill="url(#kbSky)"/>
+          <circle cx="295" cy="34" r="16" fill="#f3d5a5" opacity="0.9"/>
+          <path d="M0 122 Q90 108 180 120 T360 116 L360 155 L0 155 Z" fill="#132640"/>
+          <path d="M74 118 L82 46 L90 118 M78 65 H86 M76 88 H88" stroke="#e6a955" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="115" y="78" width="38" height="40" rx="2" fill="#325a8a"/>
+          <rect x="162" y="64" width="28" height="54" rx="2" fill="#3d6a9e"/>
+          <path d="M210 118 C222 86 248 86 260 118" fill="#d97706" opacity="0.88"/>
+          <ellipse cx="235" cy="118" rx="34" ry="8" fill="#f7efe3"/>
+          <path d="M225 78 Q228 66 224 58 M236 74 Q239 62 235 54 M246 78 Q249 66 245 58" stroke="#f3d5a5" stroke-width="1.8" stroke-linecap="round" opacity="0.85"/>
+          <path d="M24 134 Q180 126 336 136" stroke="#e6a955" stroke-width="1.2" opacity="0.45"/>
+        </svg>
+        <div class="kb-hero-art-caption">
+          <span>神戸・メリケンパーク〜元町エリア特集</span>
+          <span>更新：2026年冬号</span>
+        </div>
+      </div>
+    </section>
+
+    <section id="kb-sec-spots">
+      <div class="kb-section-head">
+        <div>
+          <h2 class="kb-serif">エリア別・神戸おすすめグルメ</h2>
+          <div class="kb-section-sub" id="kb-result-count">全8件のガイド記事を表示中</div>
+        </div>
+      </div>
+      <div class="kb-area-tabs" id="kb-area-tabs" role="tablist" aria-label="エリア絞り込み">
+        <button type="button" class="kb-area-tab active" data-area="all">すべて</button>
+        <button type="button" class="kb-area-tab" data-area="三宮・元町">三宮・元町</button>
+        <button type="button" class="kb-area-tab" data-area="南京町">南京町</button>
+        <button type="button" class="kb-area-tab" data-area="北野・異人館">北野・異人館</button>
+        <button type="button" class="kb-area-tab" data-area="ハーバーランド">ハーバーランド</button>
+        <button type="button" class="kb-area-tab" data-area="灘・東灘">灘・東灘</button>
+      </div>
+      <div class="kb-grid" id="kb-spots-grid"></div>
+    </section>
+
+    <section class="kb-column-strip" id="kb-sec-column">
+      <div class="kb-section-head" style="margin-bottom:4px;">
+        <h2 class="kb-serif">編集部コラム・神戸食べ歩きメモ</h2>
+        <span class="kb-section-sub">初めて訪れる方にも役立つ定番の楽しみ方</span>
+      </div>
+      <div class="kb-column-grid">
+        <div class="kb-column-item">
+          <h3>洋食とパン文化の街</h3>
+          <p>開港以来、西洋の食文化が根付いた神戸では、濃厚なデミグラスソースのビフカツや老舗ベーカリーのハード系パンが日常の定番として愛されています。</p>
+        </div>
+        <div class="kb-column-item">
+          <h3>南京町は昼前の散策が狙い目</h3>
+          <p>元町駅から歩いてすぐの南京町は、11時前後に訪れると焼きたての小籠包や蒸したての豚まんを並ばずに味わいやすく、食べ歩きに最適です。</p>
+        </div>
+        <div class="kb-column-item">
+          <h3>灘五郷の酒蔵と甘味めぐり</h3>
+          <p>六甲山の伏流水「宮水」が育む灘の日本酒。酒蔵見学のあとは、酒粕を使ったチーズケーキやソフトクリームなど地元ならではの甘味も人気です。</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="kb-member-box">
+      <div>
+        <h2 class="kb-serif">神戸グルメガイド 無料会員のご案内</h2>
+        <p>季節の限定スイーツ特集や、地元編集部が選ぶ週末ランチマップをいち早くお届けします。</p>
+      </div>
+      <button type="button" class="kb-member-btn" id="kobe-decoy-signup-btn-2">新規登録</button>
+    </section>
+  </main>
+
+  <footer class="kb-footer">
+    <div>© 2026 神戸グルメガイド編集部（兵庫県神戸市） — 地元目線で届ける食と街のWebマガジン</div>
+  </footer>
+
+  <div class="kb-modal-backdrop" id="kb-article-modal" role="dialog" aria-modal="true" aria-labelledby="kb-modal-title">
+    <div class="kb-modal">
+      <button type="button" class="kb-modal-close" id="kb-modal-close" aria-label="閉じる">×</button>
+      <div class="kb-card-cat" id="kb-modal-cat"></div>
+      <h2 class="kb-serif" id="kb-modal-title" style="margin:0 0 10px;font-size:21px;color:#1e3a5f;"></h2>
+      <p id="kb-modal-body" style="margin:0;font-size:14px;color:#374151;line-height:1.75;"></p>
+      <div class="kb-modal-meta" id="kb-modal-meta"></div>
+    </div>
+  </div>
+</div>
+
 
 <header class="kt-header">
   <div id="tai-net-banner" class="tai-net-banner" role="status" aria-live="polite"></div>
@@ -4173,6 +4765,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
       flag: '<path d="M5 21V4m0 0h11l-2.2 4.5L16 13H5"/>',
       sliders: '<path d="M6.5 5.5L8 3l2.2 1.8h3.6L16 3l1.5 2.5"/><path d="M4 9.5h16M4 17.5h16"/><circle cx="9" cy="9.5" r="2.2" fill="var(--yt-bg, #0f0f0f)"/><circle cx="15" cy="17.5" r="2.2" fill="var(--yt-bg, #0f0f0f)"/>',
       theater: '<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h10v4H7z" fill="currentColor" opacity="0.25" stroke="none"/>',
+      direct: '<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10 9l5.5 3-5.5 3V9Z" fill="currentColor" stroke="none"/><path d="M6.5 19.5h11" stroke-linecap="round"/>',
       pip: '<rect x="3" y="4.5" width="18" height="15" rx="2.5"/><rect x="11.5" y="11" width="7" height="5.5" rx="1.2" fill="currentColor" stroke="none"/>',
       reload: '<path d="M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5"/><path d="M3.5 3.5v5h5"/>',
       volOn: '<path d="M4 9.5h4l5-4.5v14l-5-4.5H4z"/><path d="M16.5 8.5a4.8 4.8 0 0 1 0 7M19.2 6a8.2 8.2 0 0 1 0 12"/>',
@@ -5092,7 +5685,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
       preset: "balanced", // "balanced" | "datasaver" | "quality" | "stability"
       autoInitialQuality: true,
       autoEngine: true,
-      preferredEngine: "auto", // "auto" | "mse" | "normal" | "hqsync" | "hls" | "audio"
+      preferredEngine: "auto", // "auto" | "mse" | "normal" | "hqsync" | "hls" | "direct" | "audio"
       preferredHeight: 720,
       ewmaRtt: 600,
       ewmaJitter: 120,
@@ -5322,8 +5915,8 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
       if (!state.autoEngine && state.preferredEngine !== "auto" && availableEngines.includes(state.preferredEngine)) {
         return state.preferredEngine;
       }
-      // 音声のみモードはユーザーが明示選択した時以外は自動選択しない（音だけになる事故を完全防止）
-      const videoCandidates = availableEngines.filter((k) => k !== "audio");
+      // 音声のみ・直接再生モードはユーザーが明示選択した時以外は自動選択しない
+      const videoCandidates = availableEngines.filter((k) => k !== "audio" && k !== "direct");
       const pool = videoCandidates.length > 0 ? videoCandidates : availableEngines;
       const tier = getNetworkTier();
       // デフォルトはHLS最優先！失敗時は normal -> hqsync -> mse へ自動カスケード（埋め込み完全廃止）
@@ -5515,7 +6108,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
           ms: Math.round(v.ewmaStartupMs || 0)
         }))
         .sort((a, b) => b.score - a.score);
-      const engLabel = { mse: "MSE10秒先読み", normal: "通常MP4", hqsync: "高画質同期", hls: "HLS", audio: "音声" };
+      const engLabel = { mse: "MSE10秒先読み", normal: "通常MP4", hqsync: "高画質同期", hls: "HLS", direct: "直接再生", audio: "音声" };
       return {
         tier,
         tierText: tierLabel(tier),
@@ -9876,6 +10469,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
       ["normal", "🎬 通常ストリーム（音声一体MP4）"],
       ["hqsync", "⚡ 高画質同期（映像+音声分離）"],
       ["hls", "📡 HLSネイティブ"],
+      ["direct", "▶ 直接再生（ブラウザ標準・直結）"],
       ["audio", "🎧 音声のみ"]
     ];
     const aiInfo = TaiAI.getSummary();
@@ -13133,6 +13727,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
               <button type="button" class="kt-circle-btn" id="kt-w-theater" style="width:32px;height:32px;" title="シアターモード (T)" aria-label="シアターモード">${NekoIcons.svg("theater","nk-ic-sm")}</button>
               <button type="button" class="kt-circle-btn" id="kt-w-pip" style="width:32px;height:32px;" title="ピクチャーインピクチャー" aria-label="ピクチャーインピクチャー">${NekoIcons.svg("pip","nk-ic-sm")}</button>
               <button type="button" class="kt-circle-btn" id="kt-w-reload" style="width:32px;height:32px;" title="再取得" aria-label="再取得">${NekoIcons.svg("reload","nk-ic-sm")}</button>
+              <button type="button" class="yt-pill-btn" id="kt-w-direct-toggle" style="height:30px;padding:0 10px;font-size:12px;" title="ブラウザ標準コントロールで直接ストリームを直結再生">${NekoIcons.svg("direct","nk-ic-sm")}<span>直接再生</span></button>
               <button type="button" class="yt-pill-btn" id="kt-w-audio-fix" style="height:30px;padding:0 10px;font-size:12px;" title="音が出ない時にワンタップで音声を修復">${NekoIcons.svg("audioFix","nk-ic-sm")}<span>音修復</span></button>
             </div>
             <div class="kt-engine-drawer" id="kt-engine-drawer" hidden>
@@ -13141,6 +13736,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
                 <button type="button" class="kt-mode-btn" id="kt-btn-normal" title="全端末互換の音声一体MP4再生">${NekoIcons.svg("mp4","nk-ic-sm")}<span>通常MP4</span></button>
                 <button type="button" class="kt-mode-btn" id="kt-btn-hqsync" title="分離した高画質映像＋音声を同期再生">${NekoIcons.svg("hq","nk-ic-sm")}<span>高画質同期</span></button>
                 <button type="button" class="kt-mode-btn" id="kt-btn-hls" title="hls.js / ネイティブHLS高速再生">${NekoIcons.svg("hls","nk-ic-sm")}<span>HLS (hls.js)</span></button>
+                <button type="button" class="kt-mode-btn" id="kt-btn-direct" title="カスタムHUDを外しブラウザ標準プレーヤーでストリームURLを直接再生">${NekoIcons.svg("direct","nk-ic-sm")}<span>直接再生</span></button>
                 <button type="button" class="kt-mode-btn" id="kt-btn-audio" title="映像なしの省データ音声再生">${NekoIcons.svg("catAudio","nk-ic-sm")}<span>音声のみ</span></button>
               </div>
               <div class="kt-control-row" style="margin-top:8px;">
@@ -13187,7 +13783,9 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
     const btnNormal = document.getElementById("kt-btn-normal");
     const btnHqSync = document.getElementById("kt-btn-hqsync");
     const btnHls = document.getElementById("kt-btn-hls");
+    const btnDirect = document.getElementById("kt-btn-direct");
     const btnAudio = document.getElementById("kt-btn-audio");
+    const directToggleBtn = document.getElementById("kt-w-direct-toggle");
     const qualLabelEl = document.getElementById("kt-qual-label");
     const qualSelect = document.getElementById("kt-quality-select");
     const speedSelect = document.getElementById("kt-speed-select");
@@ -13365,8 +13963,9 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
       }
     };
     const updateHudVisibilityForMode = () => {
+      if (videoEl) videoEl.controls = (activeMode === "direct");
       if (!ytHudEl) return;
-      const hideHud = activeMode === "audio";
+      const hideHud = activeMode === "audio" || activeMode === "direct";
       ytHudEl.classList.toggle("hidden-mode", hideHud);
     };
     const updateHudPlayIcon = () => {
@@ -14476,6 +15075,11 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
           lockBadgeEl.textContent = "🎧 音質固定";
           return;
         }
+        if (activeMode === "direct") {
+          lockBadgeEl.classList.add("locked");
+          lockBadgeEl.innerHTML = `${NekoIcons.svg("direct","nk-ic-sm")}<span>直接再生 (${esc(lockedQualityLabel || "ネイティブ")})</span>`;
+          return;
+        }
         const fmt = activeFormatList[activeFormatIdx];
         const mirrorCount = (fmt && Array.isArray(fmt.mirrors) && fmt.mirrors.length) || 1;
         if (hasStartedPlayback || userLockedQuality) {
@@ -14545,11 +15149,14 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
         btnNormal.classList.toggle("active", mode === "normal");
         btnHqSync.classList.toggle("active", mode === "hqsync");
         btnHls.classList.toggle("active", mode === "hls");
+        if (btnDirect) btnDirect.classList.toggle("active", mode === "direct");
+        if (directToggleBtn) directToggleBtn.classList.toggle("active", mode === "direct");
         btnAudio.classList.toggle("active", mode === "audio");
+        if (videoEl) videoEl.controls = (mode === "direct");
         if (qualLabelEl) qualLabelEl.textContent = mode === "audio" ? "音質:" : "画質:";
         qualSelect.disabled = false;
         speedSelect.disabled = false;
-        if (ytHudEl && mode !== "audio") ytHudEl.style.display = "";
+        if (ytHudEl && mode !== "audio" && mode !== "direct") ytHudEl.style.display = "";
         updateLockBadge();
       }
 
@@ -14883,10 +15490,10 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
         stopStreamEngine();
         isRecovering = false;
         try { audioEl.pause(); } catch (_) {}
-        if (ytHudEl && activeMode !== "audio") ytHudEl.style.display = "";
+        if (ytHudEl && activeMode !== "audio" && activeMode !== "direct") ytHudEl.style.display = "";
         qualSelect.disabled = false;
         speedSelect.disabled = false;
-        [btnMse, btnNormal, btnHqSync, btnHls, btnAudio].forEach((b) => { if (b) b.disabled = false; });
+        [btnMse, btnNormal, btnHqSync, btnHls, btnDirect, btnAudio].forEach((b) => { if (b) b.disabled = false; });
         const diagText = (streamInfo && streamInfo.diag) ? ` [${streamInfo.diag}]` : "";
         const msg = reasonText || "直接ストリームの再生を開始できませんでした。別の再生方式ボタンまたは再取得をお試しください。";
         statusEl.style.display = "block";
@@ -14934,24 +15541,26 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
         if (activeMode) triedEngines.add(activeMode);
 
         const liveOnly = Boolean((vd && (vd.isLiveNow || vd.isLive)) || (streamInfo && streamInfo.hlsManifestUrl && (!streamInfo.combined || !streamInfo.combined.length) && (!streamInfo.hqList || !streamInfo.hqList.length)));
-        const order = liveOnly ? ["hls", "normal", "hqsync"] : ["hls", "normal", "hqsync", "mse"];
+        const order = liveOnly ? ["hls", "normal", "hqsync", "direct"] : ["hls", "normal", "hqsync", "mse", "direct"];
         const canMap = {
           hls: Boolean(canEnableHlsMode() && streamInfo && streamInfo.hlsManifestUrl),
           normal: Boolean(streamInfo && streamInfo.combined && streamInfo.combined.length > 0),
           hqsync: Boolean(streamInfo && streamInfo.hqList && streamInfo.hqList.length > 0),
-          mse: Boolean(mseCapableList().length > 0 && !liveOnly)
+          mse: Boolean(mseCapableList().length > 0 && !liveOnly),
+          direct: Boolean((streamInfo && streamInfo.combined && streamInfo.combined.length > 0) || (supportsNativeHls() && streamInfo && streamInfo.hlsManifestUrl))
         };
         const nextEng = order.find((e) => !triedEngines.has(e) && canMap[e]);
         if (!nextEng) return false;
         triedEngines.add(nextEng);
 
         const pos = getCurrentPosition();
-        const engNames = { hls: "HLS", normal: "通常MP4", hqsync: "高画質同期", mse: "MSE先読み" };
+        const engNames = { hls: "HLS", normal: "通常MP4", hqsync: "高画質同期", mse: "MSE先読み", direct: "直接再生" };
         showToast(`${reasonText ? reasonText + " → " : ""}${engNames[nextEng]}へ自動切替`);
         if (nextEng === "hls") activateHlsMode(pos > 0.5, true);
         else if (nextEng === "normal") activateNormalMode(pos > 0.5, true);
         else if (nextEng === "hqsync") activateHqSyncMode(pos > 0.5, true);
         else if (nextEng === "mse") activateMseMode(pos > 0.5, true);
+        else if (nextEng === "direct") activateDirectMode(pos > 0.5, true);
         return true;
       }
 
@@ -15488,6 +16097,35 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
         const fmt = activeFormatList[activeFormatIdx];
         const resumePos = videoEl.currentTime || 0;
 
+        // 直接再生モード専用の軽量エラー復旧（ミラー切替→URL再取得→次方式へフォールバック）
+        if (activeMode === "direct") {
+          const dMirrors = (fmt && fmt.mirrors) || [];
+          if (activeMirrorIdx + 1 < dMirrors.length) {
+            applyNativeDirectSource(fmt, activeMirrorIdx + 1, resumePos);
+            return;
+          }
+          if (streamRefreshCount < 2) {
+            isRecovering = true;
+            streamRefreshCount += 1;
+            statusEl.style.display = "block";
+            statusEl.textContent = `直接再生ストリームを再接続中 (${streamRefreshCount}/2)...`;
+            try {
+              const refreshed = await resolveDirectStreams(videoId, { forceRefresh: true, fastStart: false });
+              if (viewSeqToken !== reqToken || currentView !== "watch" || currentVideoId !== videoId) { isRecovering = false; return; }
+              if (refreshed) {
+                streamInfo = refreshed;
+                isRecovering = false;
+                activateDirectMode(resumePos > 0.5, true);
+                return;
+              }
+            } catch (_) {}
+            isRecovering = false;
+          }
+          if (relayToNextWorkingEngine("直接再生エラー")) return;
+          showDirectStreamFallbackUi("直接再生ストリームの接続に失敗しました。再取得または別方式をお試しください。");
+          return;
+        }
+
         // HLSモード専用の途切れ・エラー復旧（URL再取得→再接続→ダメなら次方式へ自動切替）
         if (activeMode === "hls") {
           if (activeHlsInstance && fromStall) {
@@ -15946,6 +16584,108 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
         applyDirectTrackSource(list[initialIdx], 0, 0, resumePos, false);
       }
 
+      // 直接再生モード専用: MSE・分離音声・カスタムHUDをすべて無効化し、ブラウザ標準<video controls>に直結再生
+      function applyNativeDirectSource(fmt, mirrorIdx = 0, forcedTime = -1) {
+        if (!fmt || !fmt.url) return;
+        clearPlaybackWatchdogs();
+        stopStreamEngine();
+        audioBlockedByPolicy = false;
+        engineStartTs = performance.now();
+        isMseActive = false;
+        activeAudioUrl = "";
+        audioEl.pause();
+        audioEl.removeAttribute("src");
+        audioOnlyEl.pause();
+        audioOnlyEl.removeAttribute("src");
+        try { if (audioOnlyEl.srcObject) audioOnlyEl.srcObject = null; } catch (_) {}
+        audioStageEl.style.display = "none";
+        videoEl.style.display = "block";
+        videoEl.controls = true;
+        try { if (videoEl.srcObject) videoEl.srcObject = null; } catch (_) {}
+
+        const mirrors = (Array.isArray(fmt.mirrors) && fmt.mirrors.length > 0)
+          ? fmt.mirrors
+          : [{ url: fmt.url, mimeType: fmt.mimeType }];
+        const m = mirrors[Math.min(mirrorIdx, mirrors.length - 1)];
+        const cur = forcedTime >= 0 ? forcedTime : (videoEl.currentTime || 0);
+        statusEl.style.display = "none";
+
+        if (!userManuallyMuted) {
+          videoEl.muted = false;
+          if (!videoEl.volume || videoEl.volume < 0.05) videoEl.volume = 1;
+        }
+        videoEl.playbackRate = Number(speedSelect.value) || 1;
+        activeMirrorIdx = mirrorIdx;
+        activeAudioMirrorIdx = 0;
+        lockedQualityLabel = fmt.label || "ネイティブ";
+
+        videoEl.src = m.url;
+        safeSetTime(videoEl, cur);
+        setBufHud("▶ 直接再生 (ブラウザ標準・直結)", false);
+        applyGoogleMediaSession();
+        updateLockBadge();
+        if (dlPanelEl && dlPanelEl.style.display !== "none" && !activeDownloadAbort && !dlCompletedVisible) renderDownloadPanel();
+        armStartupRelayWatchdog("direct");
+        const p = videoEl.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            if (viewSeqToken !== reqToken || activeMode !== "direct") return;
+            audioBlockedByPolicy = false;
+            updateSoundUnlockUi();
+          }).catch((err) => {
+            if (viewSeqToken !== reqToken || activeMode !== "direct") return;
+            const ename = err && err.name;
+            if (ename === "AbortError") return;
+            if (ename === "NotAllowedError") {
+              audioBlockedByPolicy = true;
+              videoEl.muted = true;
+              updateSoundUnlockUi();
+              videoEl.play().catch(() => {});
+              return;
+            }
+            recoverVideoKeepingQuality(false, false);
+          });
+        }
+      }
+
+      function activateDirectMode(preserveTime = false, isAutoRelay = false) {
+        ++modeSwitchSeq;
+        if (!isAutoRelay) triedEngines = new Set(["direct"]);
+        const resumePos = preserveTime ? getCurrentPosition() : -1;
+        const primaryMux = muxList();
+        let list = primaryMux.length > 0 ? primaryMux : ((streamInfo && streamInfo.combined) || []).filter((f) => f && f.url && f.hasAudio);
+        if (list.length === 0 && streamInfo && streamInfo.combined && streamInfo.combined.length > 0) {
+          list = streamInfo.combined.filter((f) => f && f.url);
+        }
+        if (list.length === 0 && supportsNativeHls() && streamInfo && streamInfo.hlsManifestUrl) {
+          list = [{
+            url: streamInfo.hlsManifestUrl,
+            label: "HLS 直接再生",
+            height: 720,
+            hasAudio: true,
+            mirrors: (streamInfo.hlsMirrors || [streamInfo.hlsManifestUrl]).map((u) => ({ url: u }))
+          }];
+        }
+        if (list.length === 0) {
+          triedEngines.add("direct");
+          if (preserveTime && !isAutoRelay) showToast("直接再生できるストリームが見つかりませんでした");
+          else if (!relayToNextWorkingEngine("直接再生未対応")) showDirectStreamFallbackUi("直接再生できるストリームを取得できませんでした。");
+          return;
+        }
+        hasStartedPlayback = false;
+        streamRefreshCount = 0;
+        mseDisabledForSession = true;
+        setModeButtons("direct");
+        statusEl.style.display = "none";
+        const initialIdx = TaiAI.pickInitialFormatIndex(list, "direct");
+        activeFormatList = list;
+        activeFormatIdx = initialIdx;
+        populateQualityDropdown(list);
+        qualSelect.value = String(initialIdx);
+        applyNativeDirectSource(list[initialIdx], 0, resumePos);
+        if (!isAutoRelay) showToast("直接再生モード（ブラウザ標準）に切り替えました");
+      }
+
       function activateHqSyncMode(preserveTime = false, isAutoRelay = false) {
         ++modeSwitchSeq;
         if (!isAutoRelay) triedEngines = new Set(["hqsync"]);
@@ -16255,6 +16995,10 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
         if (activeMode === "audio") {
           playAudioOnlyTrack(activeFormatList[idx], getCurrentPosition());
           showToast(`音質を ${activeFormatList[idx].label} に固定しました`);
+        } else if (activeMode === "direct") {
+          TaiAI.recordUserQualityChoice(activeFormatList[idx].height);
+          applyNativeDirectSource(activeFormatList[idx], 0, videoEl.currentTime || 0);
+          showToast(`直接再生の画質を ${activeFormatList[idx].label} に切り替えました`);
         } else if (activeMode === "hls" && activeHlsInstance && typeof activeFormatList[idx].hlsLevel === "number") {
           activeHlsInstance.currentLevel = activeFormatList[idx].hlsLevel;
           lockedQualityLabel = activeFormatList[idx].label;
@@ -16280,6 +17024,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
           if (targetMode === "normal") return Boolean(streamInfo && streamInfo.combined && streamInfo.combined.length > 0);
           if (targetMode === "hqsync") return Boolean(streamInfo && streamInfo.hqList && streamInfo.hqList.length > 0);
           if (targetMode === "mse") return Boolean(mseCapableList().length > 0);
+          if (targetMode === "direct") return Boolean((streamInfo && streamInfo.combined && streamInfo.combined.length > 0) || (supportsNativeHls() && streamInfo && streamInfo.hlsManifestUrl));
           if (targetMode === "audio") return Boolean(streamInfo && streamInfo.audioList && streamInfo.audioList.length > 0);
           return false;
         };
@@ -16296,6 +17041,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
         else if (targetMode === "normal") activateNormalMode(true, false);
         else if (targetMode === "hqsync") activateHqSyncMode(true, false);
         else if (targetMode === "hls") await activateHlsMode(true, false);
+        else if (targetMode === "direct") activateDirectMode(true, false);
         else if (targetMode === "audio") activateAudioMode(true);
       }
 
@@ -16303,6 +17049,17 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
       btnNormal.addEventListener("click", () => { switchModeManual("normal"); });
       btnHqSync.addEventListener("click", () => { switchModeManual("hqsync"); });
       btnHls.addEventListener("click", () => { switchModeManual("hls"); });
+      if (btnDirect) btnDirect.addEventListener("click", () => { switchModeManual("direct"); });
+      if (directToggleBtn) {
+        directToggleBtn.addEventListener("click", () => {
+          if (activeMode === "direct") {
+            const fallbackTarget = (canEnableHlsMode() && streamInfo && streamInfo.hlsManifestUrl) ? "hls" : "normal";
+            switchModeManual(fallbackTarget);
+          } else {
+            switchModeManual("direct");
+          }
+        });
+      }
       btnAudio.addEventListener("click", () => { switchModeManual("audio"); });
 
       // モード切替ボタンは常に操作可能に保ち、利用可能な直接再生方式からHLS最優先で起動＋失敗時は自動リレー
@@ -16310,12 +17067,14 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
       const canNormal = Boolean(streamInfo && streamInfo.combined.length > 0);
       const canHqSync = Boolean(streamInfo && streamInfo.hqList.length > 0);
       const canHls = Boolean(canEnableHlsMode() && streamInfo && streamInfo.hlsManifestUrl);
+      const canDirect = Boolean(canNormal || (supportsNativeHls() && streamInfo && streamInfo.hlsManifestUrl));
       const canAudio = Boolean(streamInfo && streamInfo.audioList.length > 0);
 
       btnMse.disabled = false;
       btnNormal.disabled = false;
       btnHls.disabled = false;
       btnHqSync.disabled = false;
+      if (btnDirect) btnDirect.disabled = false;
       btnAudio.disabled = false;
 
       const isLiveNow = Boolean((vd && (vd.isLiveNow || vd.isLive)) || (streamInfo && streamInfo.hlsManifestUrl && !canNormal && !canHqSync));
@@ -16324,16 +17083,20 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
         if (canHls) availableEngines.push("hls");
         if (canNormal) availableEngines.push("normal");
         if (canHqSync) availableEngines.push("hqsync");
+        if (canDirect) availableEngines.push("direct");
       } else {
         if (canHls) availableEngines.push("hls");
         if (canNormal) availableEngines.push("normal");
         if (canHqSync) availableEngines.push("hqsync");
         if (canMse) availableEngines.push("mse");
+        if (canDirect) availableEngines.push("direct");
       }
 
-      const rawPref = (opts && opts.preferredMode) || "auto";
+      const aiPrefEngine = (TaiAI.getSummary && TaiAI.getSummary().preferredEngine) || "auto";
+      const rawPref = (opts && opts.preferredMode && opts.preferredMode !== "auto") ? opts.preferredMode : aiPrefEngine;
       const requestedPref = rawPref === "embed" ? "auto" : rawPref;
       const startEngine =
+        (requestedPref === "direct" && canDirect) ? "direct" :
         isLiveNow ? (canHls ? "hls" : (availableEngines[0] || "")) :
         (requestedPref === "audio" && canAudio) ? "audio" :
         (requestedPref === "hq" && canHqSync) ? "hqsync" :
@@ -16346,6 +17109,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
         else if (startEngine === "hls") activateHlsMode(false, true);
         else if (startEngine === "hqsync") activateHqSyncMode(false, true);
         else if (startEngine === "mse") activateMseMode(false, true);
+        else if (startEngine === "direct") activateDirectMode(false, true);
         else if (startEngine === "audio") activateAudioMode(false);
       } else {
         showDirectStreamFallbackUi("この動画の直接ストリームを取得できませんでした。「ストリーム再取得」または別方式をお試しください。");
@@ -16365,7 +17129,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
               activeMode === "audio" ? full.audioList :
               activeMode === "mse" ? mseCapableList() :
               activeMode === "hqsync" ? full.hqList :
-              activeMode === "normal" ? (muxList().length > 0 ? muxList() : full.combined) :
+              (activeMode === "normal" || activeMode === "direct") ? (muxList().length > 0 ? muxList() : full.combined) :
               null;
             if (nextPool && nextPool.length > 0 && activeMode !== "hls") {
               const keepIdx = curLabel ? nextPool.findIndex((f) => f.label === curLabel) : -1;
@@ -16380,6 +17144,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
             btnNormal.disabled = false;
             btnHls.disabled = false;
             btnHqSync.disabled = false;
+            if (btnDirect) btnDirect.disabled = false;
             btnAudio.disabled = false;
             updateLockBadge();
             if (dlPanelEl && dlPanelEl.style.display !== "none" && !activeDownloadAbort && !dlCompletedVisible) renderDownloadPanel();
@@ -18055,7 +18820,7 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
   // 保守・トラブルシュート用 読み取り専用診断インターフェース (DevTools: TaiTubeDebug)
   try {
     const nekoDebugApi = Object.freeze({
-      version: "7.6",
+      version: "7.8",
       departments: 15,
       getExternalStatus: () => ({
         config: TaiExternal.getConfig(),
@@ -18146,8 +18911,255 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
   document.addEventListener("pointerenter", scheduleCardPrewarm, true);
   document.addEventListener("touchstart", scheduleCardPrewarm, { passive: true, capture: true });
 
-  // Boot: IndexedDB & Cookieデータ復元を待機してから起動
-  (async function boot() {
+  // === 神戸グルメガイド カモフラージュゲート制御（新規登録ボタンでnekotube起動） ===
+  let nekoAppBooted = false;
+  let kobeDecoyUnlocked = false;
+  const NEKO_FAVICON_URL = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 28'%3E%3Cpath d='M5 10L7 1.8L14.5 7.2H21.5L29 1.8L31 10Z' fill='%23ff0033'/%3E%3Crect x='2' y='6.5' width='32' height='19.5' rx='6.2' fill='%23ff0033'/%3E%3Cpath d='M7.4 7.6L8.3 3.9L12.1 6.8Z' fill='%23ff8da3'/%3E%3Cpath d='M28.6 7.6L27.7 3.9L23.9 6.8Z' fill='%23ff8da3'/%3E%3Cpath d='M15 11.8L23 16.2L15 20.6Z' fill='%23ffffff'/%3E%3C/svg%3E";
+
+  function unlockNekoTubeFromDecoy() {
+    if (kobeDecoyUnlocked) return;
+    kobeDecoyUnlocked = true;
+    const decoyRoot = document.getElementById("kobe-decoy-root");
+    if (decoyRoot) decoyRoot.remove();
+    document.body.classList.remove("kobe-decoy-active");
+    document.title = "nekotube";
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute("content", "#0f141b");
+    const iconLink = document.querySelector('link[rel="icon"]');
+    if (iconLink) iconLink.setAttribute("href", NEKO_FAVICON_URL);
+    startNekoTubeApp();
+  }
+
+  function initKobeGourmetDecoy() {
+    const grid = document.getElementById("kb-spots-grid");
+    const countEl = document.getElementById("kb-result-count");
+    const tabsEl = document.getElementById("kb-area-tabs");
+    const searchInput = document.getElementById("kb-search-input");
+    const modalEl = document.getElementById("kb-article-modal");
+    const modalClose = document.getElementById("kb-modal-close");
+    const modalCat = document.getElementById("kb-modal-cat");
+    const modalTitle = document.getElementById("kb-modal-title");
+    const modalBody = document.getElementById("kb-modal-body");
+    const modalMeta = document.getElementById("kb-modal-meta");
+    const signupBtn1 = document.getElementById("kobe-decoy-signup-btn");
+    const signupBtn2 = document.getElementById("kobe-decoy-signup-btn-2");
+    const featureBtn = document.getElementById("kb-open-feature-btn");
+    const jumpSanBtn = document.getElementById("kb-jump-sannomiya");
+    const brandTopBtn = document.getElementById("kb-brand-top");
+
+    if (signupBtn1) signupBtn1.addEventListener("click", unlockNekoTubeFromDecoy);
+    if (signupBtn2) signupBtn2.addEventListener("click", unlockNekoTubeFromDecoy);
+
+    const spots = [
+      {
+        id: "kobe-beef",
+        area: "三宮・元町",
+        cat: "鉄板焼・ビフカツ",
+        title: "神戸牛ビフカツと老舗の洋食ランチ",
+        desc: "サクッと薄い衣で閉じ込めたレア仕上げの但馬牛に、数日かけて仕込む特製デミグラスソースが絡む神戸定番の一皿。",
+        body: "三宮から元町へ続く路地裏には、戦後から続く老舗洋食店が点在しています。なかでも人気を集めるのが、きめ細かな肉質の神戸牛・但馬牛を使ったビフカツ。揚げ時間を秒単位で見極めたロゼ色の断面に、ほろ苦く深いコクのデミグラスソースを合わせるのが神戸流です。ランチタイムは開店15分前の到着がおすすめです。",
+        access: "JR・阪神 元町駅 徒歩5分",
+        budget: "¥1,800〜¥4,200",
+        hours: "11:30〜14:30 / 17:30〜20:30",
+        bg: "linear-gradient(135deg,#f6e3d4,#e8c6ad)",
+        art: '<svg viewBox="0 0 140 90" width="128" height="82" fill="none"><ellipse cx="70" cy="62" rx="52" ry="18" fill="#ffffff" stroke="#d4b59c" stroke-width="2"/><ellipse cx="70" cy="56" rx="34" ry="13" fill="#8b3a24"/><path d="M46 53c8-5 40-5 48 0" stroke="#d97706" stroke-width="3" stroke-linecap="round"/><circle cx="96" cy="48" r="7" fill="#5c8a47"/><circle cx="44" cy="48" r="5" fill="#d9534f"/></svg>'
+      },
+      {
+        id: "nankin-nikuman",
+        area: "南京町",
+        cat: "中華・食べ歩き",
+        title: "湯気あふれる南京町の熱々豚まん＆小籠包",
+        desc: "もちもちの皮にジューシーな豚肉あんがぎっしり。元町エリア散策の合間に頬張りたい名物点心。",
+        body: "日本三大中華街のひとつ・南京町では、広場周辺を中心に名物豚まんや焼き小籠包、角煮まんの屋台が軒を連ねます。小ぶりなサイズ感の豚まんは、甘みのある生地と醤油ベースの旨味あふれるあんが特徴。カラシ醤油を少し添えて熱々のまま味わうのが地元流です。",
+        access: "JR・阪神 元町駅 徒歩4分",
+        budget: "¥400〜¥1,200",
+        hours: "10:30〜18:30",
+        bg: "linear-gradient(135deg,#fce9d8,#f3cfa9)",
+        art: '<svg viewBox="0 0 140 90" width="128" height="82" fill="none"><ellipse cx="70" cy="68" rx="46" ry="11" fill="#c28e5c"/><path d="M36 62 C36 38 52 28 70 28 C88 28 104 38 104 62 Z" fill="#fffaf2" stroke="#d6c5b0" stroke-width="2"/><path d="M62 32 Q70 22 78 32" stroke="#d6c5b0" stroke-width="2" fill="none"/><path d="M56 20 Q59 12 55 7 M70 18 Q73 10 69 5 M84 20 Q87 12 83 7" stroke="#b45309" stroke-width="2" stroke-linecap="round" opacity="0.65"/></svg>'
+      },
+      {
+        id: "kitano-bakery",
+        area: "北野・異人館",
+        cat: "ベーカリー・スイーツ",
+        title: "北野坂の焼きたてクロワッサンと洋菓子",
+        desc: "発酵バターが香る朝のクロワッサンと、季節のフルーツを使った繊細なタルトが並ぶ坂の街の定番。",
+        body: "異人館が立ち並ぶ北野エリアは、神戸屈指のベーカリー＆パティスリー激戦区。朝早くから焼き上がるサクサクのクロワッサンやバゲットを片手に坂道を散策する休日は格別です。午後は老舗パティスリーのモンブランやチーズケーキと紅茶でゆったり過ごせます。",
+        access: "各線 三宮駅 徒歩10分",
+        budget: "¥600〜¥1,800",
+        hours: "08:00〜18:00",
+        bg: "linear-gradient(135deg,#f8efe2,#e9d6ba)",
+        art: '<svg viewBox="0 0 140 90" width="128" height="82" fill="none"><path d="M30 60 C42 34 98 34 110 60 C92 70 48 70 30 60 Z" fill="#d98a36"/><path d="M48 44 Q54 58 46 65 M70 40 Q74 56 70 67 M92 44 Q86 58 94 65" stroke="#9a5315" stroke-width="2.2" stroke-linecap="round"/></svg>'
+      },
+      {
+        id: "nada-sake-soba",
+        area: "灘・東灘",
+        cat: "和食・酒蔵グルメ",
+        title: "灘五郷の蔵元めぐりと手打ち蕎麦・酒粕甘味",
+        desc: "名水「宮水」が育む灘の酒蔵エリアで楽しむ、香り高い二八蕎麦としぼりたて酒粕スイーツ。",
+        body: "六甲山の麓に広がる灘・東灘エリアは、日本一の酒どころ「灘五郷」の中心地。白壁の酒蔵を巡ったあとは、蔵元併設の食事処でいただく手打ち蕎麦や粕汁定食、ほんのり吟醸香が漂う酒粕チーズケーキが人気です。阪神沿線の散策コースとしても親しまれています。",
+        access: "阪神 御影駅・魚崎駅 徒歩8分",
+        budget: "¥1,000〜¥2,500",
+        hours: "11:00〜17:00",
+        bg: "linear-gradient(135deg,#e7eef5,#cfddec)",
+        art: '<svg viewBox="0 0 140 90" width="128" height="82" fill="none"><rect x="48" y="34" width="24" height="38" rx="4" fill="#1e3a5f"/><rect x="55" y="22" width="10" height="12" rx="2" fill="#1e3a5f"/><rect x="52" y="45" width="16" height="15" rx="1" fill="#faf7f2"/><path d="M84 56 h22 l-3 16 h-16 z" fill="#ffffff" stroke="#1e3a5f" stroke-width="2"/><line x1="87" y1="62" x2="103" y2="62" stroke="#b45309" stroke-width="2"/></svg>'
+      },
+      {
+        id: "motomachi-coffee",
+        area: "三宮・元町",
+        cat: "純喫茶・モーニング",
+        title: "神戸発祥・自家焙煎サイフォン珈琲と玉子サンド",
+        desc: "昭和レトロな空間で味わう深煎りブレンドと、ふわふわ厚焼き玉子サンドの贅沢モーニング。",
+        body: "港町・神戸は日本の珈琲文化発祥地のひとつ。元町商店街周辺には、銅製のサイフォンで一杯ずつ丁寧に淹れる自家焙煎喫茶が今も元気に営業しています。厚切りトーストや出汁の効いた厚焼き玉子サンドとの相性は抜群で、朝のひとときを心地よく彩ります。",
+        access: "阪神 元町駅 徒歩3分",
+        budget: "¥700〜¥1,300",
+        hours: "07:30〜18:00",
+        bg: "linear-gradient(135deg,#efe6dc,#d9c7b4)",
+        art: '<svg viewBox="0 0 140 90" width="128" height="82" fill="none"><path d="M44 38 h40 v22 a14 14 0 0 1 -14 14 h-12 a14 14 0 0 1 -14 -14 Z" fill="#ffffff" stroke="#6f4e37" stroke-width="2.4"/><path d="M84 44 h8 a7 7 0 0 1 0 14 h-8" stroke="#6f4e37" stroke-width="2.4" fill="none"/><ellipse cx="64" cy="41" rx="18" ry="4" fill="#6f4e37"/><path d="M56 28 Q59 21 56 16 M68 26 Q71 19 68 14" stroke="#9a6b42" stroke-width="1.8" stroke-linecap="round"/></svg>'
+      },
+      {
+        id: "harbor-seafood",
+        area: "ハーバーランド",
+        cat: "シーフード・海辺カフェ",
+        title: "海風を感じるベイエリアの瀬戸内シーフード",
+        desc: "明石鯛や瀬戸内の旬魚を使ったブイヤベースと、神戸港を一望するテラス席のランチ＆ディナー。",
+        body: "ポートタワーや赤いレンガ倉庫を望むハーバーランド周辺では、明石海峡で水揚げされた新鮮な魚介を味わえるダイニングが充実。昼は開放的なテラスで瀬戸内魚介のパスタを、夕暮れから夜にかけては港の灯りを眺めながらブイヤベースやグリル料理を楽しめます。",
+        access: "JR 神戸駅 徒歩7分",
+        budget: "¥1,600〜¥4,800",
+        hours: "11:00〜22:00",
+        bg: "linear-gradient(135deg,#e2eef6,#c2d9ea)",
+        art: '<svg viewBox="0 0 140 90" width="128" height="82" fill="none"><path d="M26 54 C42 36 86 36 102 54 C86 72 42 72 26 54 Z" fill="#2b6cb0"/><path d="M98 54 L116 42 L116 66 Z" fill="#2b6cb0"/><circle cx="44" cy="50" r="3" fill="#ffffff"/><path d="M24 76 Q50 70 76 76 T120 76" stroke="#1e3a5f" stroke-width="2" opacity="0.5"/></svg>'
+      },
+      {
+        id: "sannomiya-bokkake",
+        area: "三宮・元町",
+        cat: "こなもん・下町名物",
+        title: "地元民が通う明石焼き＆ぼっかけ焼きそば",
+        desc: "出汁にくぐらせるふわとろ明石焼きと、牛すじこんにゃくを甘辛く煮込んだ神戸名物ぼっかけ。",
+        body: "気取らない普段使いの神戸グルメといえば、三宮のセンタープラザ地下や高架下に並ぶこなもんの名店。たっぷりの三つ葉を浮かべた優しいお出汁で味わう明石焼きや、長田発祥の牛すじこんにゃく「ぼっかけ」を絡めた太麺焼きそばは、何度でも食べたくなる地元の味です。",
+        access: "各線 三宮駅 徒歩3分",
+        budget: "¥750〜¥1,400",
+        hours: "11:00〜21:00",
+        bg: "linear-gradient(135deg,#f9ead7,#edd0ad)",
+        art: '<svg viewBox="0 0 140 90" width="128" height="82" fill="none"><rect x="28" y="48" width="84" height="18" rx="4" fill="#c28e5c"/><circle cx="46" cy="44" r="10" fill="#f6c453"/><circle cx="70" cy="44" r="10" fill="#f6c453"/><circle cx="94" cy="44" r="10" fill="#f6c453"/></svg>'
+      },
+      {
+        id: "nankin-sweets",
+        area: "南京町",
+        cat: "中華スイーツ・茶房",
+        title: "とろける杏仁豆腐と香り豊かな中国茶カフェ",
+        desc: "食べ歩きの休憩にぴったり。ジャスミン茶や烏龍茶とともに味わう自家製杏仁豆腐とごま団子。",
+        body: "賑やかな南京町のメイン通りから一本入った路地には、落ち着いた雰囲気の中国茶カフェが点在しています。揚げたてサクサクのごま団子や、濃厚でなめらかな自家製杏仁豆腐を香り高い凍頂烏龍茶と一緒にいただけば、散策の疲れもすっと癒やされます。",
+        access: "JR・阪神 元町駅 徒歩5分",
+        budget: "¥600〜¥1,200",
+        hours: "11:30〜19:00",
+        bg: "linear-gradient(135deg,#f5ece4,#e3d1c2)",
+        art: '<svg viewBox="0 0 140 90" width="128" height="82" fill="none"><path d="M38 48 h64 a24 24 0 0 1 -24 24 h-16 a24 24 0 0 1 -24 -24 Z" fill="#ffffff" stroke="#b45309" stroke-width="2"/><ellipse cx="70" cy="48" rx="30" ry="7" fill="#fef3c7"/><circle cx="70" cy="46" r="4" fill="#dc2626"/></svg>'
+      }
+    ];
+
+    let activeArea = "all";
+
+    const openModal = (item) => {
+      if (!modalEl || !item) return;
+      modalCat.textContent = `${item.area} ・ ${item.cat}`;
+      modalTitle.textContent = item.title;
+      modalBody.textContent = item.body;
+      modalMeta.innerHTML = `
+        <div><strong>アクセス</strong><br>${item.access}</div>
+        <div><strong>予算目安</strong><br>${item.budget}</div>
+        <div><strong>営業時間目安</strong><br>${item.hours}</div>
+        <div><strong>エリア</strong><br>兵庫県神戸市（${item.area}）</div>
+      `;
+      modalEl.classList.add("open");
+    };
+
+    const closeModal = () => {
+      if (modalEl) modalEl.classList.remove("open");
+    };
+
+    const renderSpots = () => {
+      if (!grid) return;
+      const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+      const filtered = spots.filter((s) => {
+        if (activeArea !== "all" && s.area !== activeArea) return false;
+        if (!q) return true;
+        return `${s.area} ${s.cat} ${s.title} ${s.desc} ${s.body}`.toLowerCase().includes(q);
+      });
+      if (countEl) countEl.textContent = `全${filtered.length}件のガイド記事を表示中`;
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:34px;background:#fff;border:1px solid #e6dfd5;border-radius:14px;color:#6b7280;">条件に一致する神戸グルメ記事が見つかりませんでした。別のキーワードをお試しください。</div>';
+        return;
+      }
+      grid.innerHTML = filtered.map((s) => `
+        <article class="kb-card" data-spot-id="${s.id}" tabindex="0" role="button">
+          <div class="kb-card-thumb" style="background:${s.bg};">
+            <span class="kb-card-badge">${s.area}</span>
+            ${s.art}
+          </div>
+          <div class="kb-card-body">
+            <div class="kb-card-cat">${s.cat}</div>
+            <h3 class="kb-card-title">${s.title}</h3>
+            <p class="kb-card-desc">${s.desc}</p>
+            <div class="kb-card-meta">
+              <span>${s.access}</span>
+              <span>${s.budget}</span>
+            </div>
+          </div>
+        </article>
+      `).join("");
+      grid.querySelectorAll(".kb-card").forEach((card) => {
+        const open = () => {
+          const item = spots.find((x) => x.id === card.dataset.spotId);
+          if (item) openModal(item);
+        };
+        card.addEventListener("click", open);
+        card.addEventListener("keydown", (ev) => {
+          if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); open(); }
+        });
+      });
+    };
+
+    if (tabsEl) {
+      tabsEl.querySelectorAll(".kb-area-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          activeArea = btn.dataset.area || "all";
+          tabsEl.querySelectorAll(".kb-area-tab").forEach((b) => b.classList.toggle("active", b === btn));
+          renderSpots();
+        });
+      });
+    }
+    if (searchInput) searchInput.addEventListener("input", renderSpots);
+    if (modalClose) modalClose.addEventListener("click", closeModal);
+    if (modalEl) {
+      modalEl.addEventListener("click", (ev) => {
+        if (ev.target === modalEl) closeModal();
+      });
+    }
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape" && modalEl && modalEl.classList.contains("open")) closeModal();
+    });
+    if (featureBtn) featureBtn.addEventListener("click", () => openModal(spots[0]));
+    if (jumpSanBtn) {
+      jumpSanBtn.addEventListener("click", () => {
+        activeArea = "三宮・元町";
+        if (tabsEl) tabsEl.querySelectorAll(".kb-area-tab").forEach((b) => b.classList.toggle("active", b.dataset.area === activeArea));
+        renderSpots();
+        const sec = document.getElementById("kb-sec-spots");
+        if (sec) sec.scrollIntoView({ behavior: "smooth" });
+      });
+    }
+    if (brandTopBtn) {
+      brandTopBtn.addEventListener("click", () => {
+        const root = document.getElementById("kobe-decoy-root");
+        if (root) root.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+    renderSpots();
+  }
+
+  async function startNekoTubeApp() {
+    if (nekoAppBooted) return;
+    nekoAppBooted = true;
     updateNetworkBanner();
     updateSidebarLibraryUi();
     await Promise.race([
@@ -18162,7 +19174,9 @@ button, [role="button"], .kt-chip, .kt-card, .yt-pill-btn, .kt-mode-btn, .yt-bna
     TaiExternal.ensureHlsJs().catch(() => null);
     await loadHome(false);
     setTimeout(() => notifyCheck(false), 3000);
-  })();
+  }
+
+  initKobeGourmetDecoy();
 })();
 </script>
 </body>
