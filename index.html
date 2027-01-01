@@ -4456,8 +4456,856 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
   .kb-search-box input { width: 115px; }
 }
 
+
+/* === v8.0: カモフラージュ即復帰 / 常駐ミニプレイヤー / ジェスチャー / チャプター / コメント検索 === */
+body:not(.kobe-decoy-active) #kobe-decoy-root {
+  display: none !important;
+}
+#kt-panic-btn {
+  position: relative;
+}
+#kt-panic-btn:hover {
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.45);
+}
+
+/* 常駐ミニプレイヤー (右下ドッキング) */
+.kt-miniplayer {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  width: 340px;
+  max-width: calc(100vw - 24px);
+  z-index: 9400;
+  background: rgba(15, 20, 27, 0.96);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+  color: #f1f5f9;
+  display: none;
+  flex-direction: column;
+  animation: ktMiniIn 0.2s ease-out;
+}
+body.light-theme .kt-miniplayer {
+  background: rgba(255, 255, 255, 0.97);
+  color: #0f172a;
+  border-color: rgba(15, 23, 42, 0.14);
+  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.22);
+}
+.kt-miniplayer.active {
+  display: flex;
+}
+@keyframes ktMiniIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.kt-mini-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  cursor: pointer;
+  overflow: hidden;
+}
+.kt-mini-stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+  background: #000;
+}
+.kt-mini-audio-art {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background-size: cover;
+  background-position: center;
+}
+.kt-mini-audio-art::after {
+  content: "🎧 音声再生中";
+  background: rgba(0, 0, 0, 0.68);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 12px;
+  border-radius: 999px;
+  backdrop-filter: blur(6px);
+}
+.kt-mini-stage.audio-only .kt-mini-audio-art {
+  display: flex;
+}
+.kt-mini-stage-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 8px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.58) 0%, transparent 48%);
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+.kt-mini-stage:hover .kt-mini-stage-overlay,
+.kt-miniplayer.paused .kt-mini-stage-overlay {
+  opacity: 1;
+}
+.kt-mini-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(15, 20, 27, 0.78);
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.12s;
+}
+.kt-mini-icon-btn:hover {
+  background: rgba(255, 0, 51, 0.9);
+  transform: scale(1.06);
+}
+.kt-mini-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px 11px;
+}
+.kt-mini-meta {
+  flex: 1;
+  min-width: 0;
+  cursor: pointer;
+}
+.kt-mini-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.kt-mini-chan {
+  font-size: 11px;
+  color: var(--text-secondary, #94a3b8);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 2px;
+}
+.kt-mini-ctrls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.kt-mini-ctrl-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,0.12);
+  background: rgba(255,255,255,0.08);
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+body.light-theme .kt-mini-ctrl-btn {
+  border-color: rgba(15,23,42,0.12);
+  background: rgba(15,23,42,0.05);
+}
+.kt-mini-ctrl-btn:hover {
+  background: rgba(255, 0, 51, 0.22);
+}
+.kt-mini-progress {
+  width: 100%;
+  height: 3px;
+  background: rgba(255,255,255,0.15);
+  position: relative;
+}
+.kt-mini-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: #ff0033;
+  transition: width 0.2s linear;
+}
+@media (max-width: 768px) {
+  .kt-miniplayer {
+    right: 10px;
+    left: 10px;
+    width: auto;
+    bottom: 66px;
+    flex-direction: row;
+    align-items: center;
+    border-radius: 12px;
+  }
+  .kt-mini-stage {
+    width: 122px;
+    flex-shrink: 0;
+    aspect-ratio: 16 / 9;
+  }
+  .kt-mini-bar {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 8px;
+  }
+  .kt-mini-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+}
+
+/* ダブルタップ10秒スキップ & 長押し2倍速 & 画質切替オーバーレイ */
+.kt-gesture-ripple {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 38%;
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  pointer-events: none;
+  opacity: 0;
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.65);
+  transition: opacity 0.16s ease;
+}
+.kt-gesture-ripple.left {
+  left: 0;
+  border-radius: 0 50% 50% 0 / 0 42% 42% 0;
+  background: radial-gradient(circle at 35% 50%, rgba(255,255,255,0.28), rgba(0,0,0,0.18) 65%, transparent 100%);
+}
+.kt-gesture-ripple.right {
+  right: 0;
+  border-radius: 50% 0 0 50% / 42% 0 0 42%;
+  background: radial-gradient(circle at 65% 50%, rgba(255,255,255,0.28), rgba(0,0,0,0.18) 65%, transparent 100%);
+}
+.kt-gesture-ripple.show {
+  opacity: 1;
+}
+.kt-speed-boost-pill,
+.kt-qual-switch-pill {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-6px);
+  z-index: 28;
+  background: rgba(15, 20, 27, 0.86);
+  color: #fff;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 999px;
+  padding: 5px 14px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s, transform 0.16s;
+  backdrop-filter: blur(8px);
+}
+.kt-speed-boost-pill.show,
+.kt-qual-switch-pill.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+.kt-qual-switch-pill {
+  top: 50px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(15, 23, 42, 0.88);
+  border-color: rgba(56, 189, 248, 0.45);
+  color: #e0f2fe;
+}
+.yt-hud-chapter-pill {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255,255,255,0.92);
+  background: rgba(255,255,255,0.12);
+  border: none;
+  border-radius: 999px;
+  padding: 3px 10px;
+  cursor: pointer;
+  display: none;
+}
+.yt-hud-chapter-pill.show {
+  display: inline-block;
+}
+.yt-hud-chapter-pill:hover {
+  background: rgba(255,255,255,0.22);
+}
+
+/* チャプターカードストリップ */
+.kt-chapters-wrap {
+  margin: 10px 0 12px;
+  display: none;
+}
+.kt-chapters-wrap.show {
+  display: block;
+}
+.kt-chapters-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.kt-chapters-rail {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scrollbar-width: thin;
+}
+.kt-chapter-card {
+  flex: 0 0 auto;
+  min-width: 158px;
+  max-width: 210px;
+  text-align: left;
+  background: var(--bg-card, rgba(255,255,255,0.05));
+  border: 1px solid var(--border-color, rgba(255,255,255,0.1));
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+  color: inherit;
+  transition: border-color 0.15s, background 0.15s, transform 0.12s;
+}
+.kt-chapter-card:hover {
+  border-color: rgba(255, 0, 51, 0.55);
+  transform: translateY(-1px);
+}
+.kt-chapter-card.active {
+  border-color: #ff0033;
+  background: rgba(255, 0, 51, 0.12);
+}
+.kt-chapter-ts {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  color: #3ea6ff;
+  background: rgba(62, 166, 255, 0.14);
+  padding: 1px 6px;
+  border-radius: 5px;
+  margin-bottom: 4px;
+}
+.kt-chapter-card.active .kt-chapter-ts {
+  background: #ff0033;
+  color: #fff;
+}
+.kt-chapter-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* コメント検索＆並び替えツールバー */
+.kt-cmt-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
+.kt-cmt-search {
+  flex: 1 1 190px;
+  min-width: 150px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color, rgba(255,255,255,0.16));
+  background: var(--bg-input, rgba(255,255,255,0.06));
+  color: var(--text-primary);
+  padding: 0 14px;
+  font-size: 13px;
+  outline: none;
+}
+.kt-cmt-search:focus {
+  border-color: #3ea6ff;
+}
+.kt-cmt-count {
+  font-size: 12px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+/* ホームおすすめバッジ */
+.kt-rec-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 0, 51, 0.14);
+  color: #ff6b81;
+  margin-top: 3px;
+}
+body.light-theme .kt-rec-badge {
+  background: rgba(220, 38, 38, 0.1);
+  color: #b91c1c;
+}
+
+
+/* === v9.0: EQ・ABリピート・映像フィルター / 動的キュー / 文字起こし / 横並びコメント / シークレット / マルチ偽装 === */
+.kt-incognito-banner {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 14px;
+  background: linear-gradient(90deg, #312e81, #4c1d95);
+  color: #e0e7ff;
+  font-size: 12.5px;
+  font-weight: 700;
+  border-bottom: 1px solid rgba(165, 180, 252, 0.3);
+}
+body.kt-incognito-on .kt-incognito-banner {
+  display: flex;
+}
+#kt-incognito-btn.active {
+  background: #4f46e5;
+  color: #fff;
+  border-color: #818cf8;
+}
+.kt-incognito-exit {
+  border: 1px solid rgba(255,255,255,0.35);
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 視聴ツール（EQ / ABリピート / 映像フィルター）ドロワー */
+.kt-tools-drawer {
+  display: none;
+  margin-top: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--bg-card, rgba(255,255,255,0.04));
+  border: 1px solid var(--border-color, rgba(255,255,255,0.12));
+}
+.kt-tools-drawer.open {
+  display: block;
+}
+.kt-tools-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.kt-tools-tab {
+  border: 1px solid var(--border-color, rgba(255,255,255,0.14));
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.kt-tools-tab.active {
+  background: var(--accent-red, #ff0033);
+  color: #fff;
+  border-color: transparent;
+}
+.kt-tools-pane {
+  display: none;
+}
+.kt-tools-pane.active {
+  display: block;
+}
+.kt-eq-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 10px;
+  margin-top: 10px;
+}
+.kt-eq-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 6px;
+  border-radius: 10px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border-color, rgba(255,255,255,0.08));
+}
+.kt-eq-col input[type="range"] {
+  width: 100%;
+  accent-color: #ff0033;
+}
+.kt-eq-label {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+.kt-eq-val {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+.kt-preset-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.kt-preset-chip {
+  border: 1px solid var(--border-color, rgba(255,255,255,0.16));
+  background: rgba(255,255,255,0.06);
+  color: var(--text-primary);
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.kt-preset-chip.active {
+  background: #3ea6ff;
+  color: #0b1120;
+  border-color: transparent;
+}
+.kt-ab-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.kt-ab-status {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #38bdf8;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(56, 189, 248, 0.12);
+}
+.kt-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.kt-filter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+.kt-filter-item input[type="range"] {
+  width: 100%;
+  accent-color: #38bdf8;
+}
+
+/* カード上の「次に再生」「キューに追加」クイックボタン */
+.kt-card-q-actions {
+  display: flex;
+  gap: 5px;
+  margin-top: 5px;
+  flex-wrap: wrap;
+}
+.kt-card-q-btn {
+  border: 1px solid var(--border-color, rgba(255,255,255,0.14));
+  background: rgba(255,255,255,0.05);
+  color: var(--text-secondary);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.14s, color 0.14s, border-color 0.14s;
+}
+.kt-card-q-btn:hover {
+  background: rgba(255, 0, 51, 0.16);
+  color: var(--text-primary);
+  border-color: rgba(255, 0, 51, 0.45);
+}
+
+/* 動的キューアイテム操作ボタン */
+.kt-dq-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+  cursor: grab;
+  transition: background 0.14s, border-color 0.14s;
+}
+.kt-dq-row:hover {
+  background: rgba(255,255,255,0.06);
+}
+.kt-dq-row.current {
+  background: rgba(255, 0, 51, 0.14);
+  border-color: rgba(255, 0, 51, 0.4);
+}
+.kt-dq-row.drag-over {
+  border-color: #3ea6ff;
+  background: rgba(62, 166, 255, 0.12);
+}
+.kt-dq-handle {
+  font-size: 13px;
+  color: var(--text-secondary);
+  user-select: none;
+  padding: 0 2px;
+}
+.kt-dq-open {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+}
+.kt-dq-open img {
+  width: 64px;
+  height: 36px;
+  border-radius: 6px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.kt-dq-mini-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid var(--border-color, rgba(255,255,255,0.12));
+  background: rgba(255,255,255,0.05);
+  color: var(--text-secondary);
+  font-size: 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.kt-dq-mini-btn:hover {
+  color: var(--text-primary);
+  background: rgba(255,255,255,0.14);
+}
+
+/* 文字起こし（トランスクリプト）パネル */
+.kt-transcript-panel {
+  display: none;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-color, rgba(255,255,255,0.12));
+  background: var(--bg-card, rgba(255,255,255,0.04));
+  overflow: hidden;
+}
+.kt-transcript-panel.open {
+  display: block;
+}
+.kt-tr-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border-color, rgba(255,255,255,0.1));
+  font-size: 13px;
+  font-weight: 800;
+}
+.kt-tr-search-wrap {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-color, rgba(255,255,255,0.08));
+}
+.kt-tr-search {
+  width: 100%;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--border-color, rgba(255,255,255,0.16));
+  background: var(--bg-input, rgba(255,255,255,0.06));
+  color: var(--text-primary);
+  padding: 0 12px;
+  font-size: 12.5px;
+  outline: none;
+}
+.kt-tr-list {
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 6px;
+}
+.kt-tr-cue {
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+  border: none;
+  background: transparent;
+  color: var(--text-primary);
+  padding: 6px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+.kt-tr-cue:hover {
+  background: rgba(255,255,255,0.07);
+}
+.kt-tr-cue.active {
+  background: rgba(62, 166, 255, 0.16);
+  border-left: 3px solid #3ea6ff;
+}
+.kt-tr-ts {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 800;
+  color: #3ea6ff;
+  background: rgba(62, 166, 255, 0.14);
+  padding: 1px 6px;
+  border-radius: 5px;
+  margin-top: 2px;
+}
+
+/* コメント同時視聴スプリットビュー (PC/タブレット) */
+@media (min-width: 900px) {
+  .kt-watch-layout.split-comments {
+    grid-template-columns: minmax(0, 1.55fr) minmax(340px, 0.95fr) !important;
+    align-items: start;
+  }
+  .kt-watch-layout.split-comments .kt-watch-primary-col {
+    position: sticky;
+    top: 66px;
+  }
+  .kt-watch-layout.split-comments #kt-split-comments-host {
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+    padding-right: 4px;
+    margin-bottom: 14px;
+  }
+}
+
+/* マルチ偽装画面 (学習ノート / ビジネスニュース) */
+.kt-alt-decoy {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 999999;
+  overflow-y: auto;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+}
+body.kobe-decoy-active.decoy-preset-study #kobe-decoy-root,
+body.kobe-decoy-active.decoy-preset-news #kobe-decoy-root {
+  display: none !important;
+}
+body.kobe-decoy-active.decoy-preset-study #kt-decoy-study {
+  display: block;
+  background: #f8fafc;
+  color: #0f172a;
+}
+body.kobe-decoy-active.decoy-preset-news #kt-decoy-news {
+  display: block;
+  background: #f4f4f5;
+  color: #18181b;
+}
+.kd-topbar {
+  position: sticky;
+  top: 0;
+  background: #ffffff;
+  border-bottom: 1px solid #e2e8f0;
+  padding: 12px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 10;
+}
+.kd-brand {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+.kd-unlock-btn {
+  border: none;
+  border-radius: 999px;
+  background: #1e3a8a;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 8px 18px;
+  cursor: pointer;
+}
+.kd-unlock-btn:hover {
+  background: #1d4ed8;
+}
+.kd-wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 24px 18px 48px;
+}
+.kd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.kd-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 16px 18px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+.kd-tag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #e0e7ff;
+  color: #3730a3;
+  margin-bottom: 8px;
+}
+.kd-ticker {
+  display: flex;
+  gap: 16px;
+  overflow-x: auto;
+  background: #18181b;
+  color: #f4f4f5;
+  padding: 8px 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.kd-up { color: #4ade80; }
+.kd-dn { color: #f87171; }
+
 </style>
-<meta name="taitube-build" content="v7.8-kobe-decoy-gate">
+<meta name="taitube-build" content="v9.0-kobe-ultimate-pro">
 </head>
 <body class="kobe-decoy-active">
 <div id="kobe-decoy-root" role="region" aria-label="神戸グルメガイド">
@@ -4589,6 +5437,49 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
 </div>
 
 
+
+<div id="kt-decoy-study" class="kt-alt-decoy" role="region" aria-label="現代文・英語 学習ノート">
+  <div class="kd-topbar">
+    <div class="kd-brand">📘 StudyNote｜共通テスト・現代文＆英語 要点まとめ</div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" class="kd-unlock-btn" data-decoy-unlock>新規登録</button>
+    </div>
+  </div>
+  <div class="kd-wrap">
+    <h1 style="margin:0 0 6px;font-size:22px;">2027年度 重要単元・直前確認ノート</h1>
+    <p style="margin:0;font-size:13.5px;color:#475569;">評論文の論理構造・英単語の多義語・古文助動詞の識別を1ページで整理しています。</p>
+    <div class="kd-grid">
+      <article class="kd-card"><span class="kd-tag">現代文・評論</span><h3 style="margin:0 0 6px;font-size:15px;">二項対立と譲歩構文の読み解き</h3><p style="margin:0;font-size:13px;color:#475569;line-height:1.6;">「たしかに〜だが、しかし…」の後ろに筆者の核心主張が置かれる。抽象語が具体例で言い換えられる段落構造に注目。</p></article>
+      <article class="kd-card"><span class="kd-tag">英語・長文</span><h3 style="margin:0 0 6px;font-size:15px;">頻出ディスコースマーカー総整理</h3><p style="margin:0;font-size:13px;color:#475569;line-height:1.6;">nevertheless / nonetheless（それにもかかわらず）、consequently（結果として）、in contrast（対照的に）で論理展開を即座に把握。</p></article>
+      <article class="kd-card"><span class="kd-tag">古文・文法</span><h3 style="margin:0 0 6px;font-size:15px;">「ぬ」「ね」の識別フローチャート</h3><p style="margin:0;font-size:13px;color:#475569;line-height:1.6;">直前が未然形なら打消「ず」の連体形・已然形。連用形なら完了「ぬ」の終止形・命令形。ナ変動詞の一部にも注意。</p></article>
+      <article class="kd-card"><span class="kd-tag">数学IA・IIB</span><h3 style="margin:0 0 6px;font-size:15px;">微積分の面積公式と1/6公式の適用条件</h3><p style="margin:0;font-size:13px;color:#475569;line-height:1.6;">放物線と直線・2つの放物線で囲まれる面積は交点 α, β を求めて |a|/6 (β-α)³ で検算時間を大幅に短縮できる。</p></article>
+    </div>
+  </div>
+</div>
+
+<div id="kt-decoy-news" class="kt-alt-decoy" role="region" aria-label="デイリー経済ビジネス速報">
+  <div class="kd-ticker">
+    <span>日経平均 39,420.15 <span class="kd-up">+0.68%</span></span>
+    <span>TOPIX 2,742.80 <span class="kd-up">+0.42%</span></span>
+    <span>USD/JPY 151.34 <span class="kd-dn">-0.18%</span></span>
+    <span>関西景気指数 104.2 <span class="kd-up">+1.1%</span></span>
+  </div>
+  <div class="kd-topbar">
+    <div class="kd-brand">📰 DAILY BIZ WIRE｜国内経済・IT・地域産業速報</div>
+    <button type="button" class="kd-unlock-btn" style="background:#0f172a;" data-decoy-unlock>新規登録</button>
+  </div>
+  <div class="kd-wrap">
+    <h1 style="margin:0 0 6px;font-size:22px;">本日の主要マーケット・産業ヘッドライン</h1>
+    <p style="margin:0;font-size:13.5px;color:#52525b;">製造業DX・関西圏インフラ投資・半導体サプライチェーンの最新動向をまとめています。</p>
+    <div class="kd-grid">
+      <article class="kd-card"><span class="kd-tag" style="background:#dcfce7;color:#166534;">マーケット</span><h3 style="margin:0 0 6px;font-size:15px;">国内設備投資計画、前年比6.4%増で高水準を維持</h3><p style="margin:0;font-size:13px;color:#52525b;line-height:1.6;">省人化ロボットやクラウド基盤刷新への投資が引き続き堅調。中堅製造業でも生成AIを活用した品質検査の導入が加速。</p></article>
+      <article class="kd-card"><span class="kd-tag" style="background:#fef3c7;color:#92400e;">地域経済</span><h3 style="margin:0 0 6px;font-size:15px;">阪神・ベイエリアの物流拠点、次世代自動化倉庫が稼働</h3><p style="margin:0;font-size:13px;color:#52525b;line-height:1.6;">港湾アクセスの優位性を生かし、温度管理対応のスマート物流ハブが本格稼働。リードタイムを従来比28%短縮。</p></article>
+      <article class="kd-card"><span class="kd-tag" style="background:#e0f2fe;color:#075985;">テクノロジー</span><h3 style="margin:0 0 6px;font-size:15px;">エッジAI向け省電力プロセッサの新規格が標準化へ</h3><p style="margin:0;font-size:13px;color:#52525b;line-height:1.6;">モバイル端末や産業用センサーでのオンデバイス推論を高速化する共通仕様が策定され、年内の量産出荷が見込まれる。</p></article>
+    </div>
+  </div>
+</div>
+
+<div class="kt-incognito-banner" id="kt-incognito-banner"><span>🕶 シークレット視聴モード中：視聴履歴・おすすめ学習を一時停止しています</span><button type="button" class="kt-incognito-exit" id="kt-incognito-exit">解除</button></div>
 <header class="kt-header">
   <div id="tai-net-banner" class="tai-net-banner" role="status" aria-live="polite"></div>
   <div class="kt-header-inner">
@@ -4636,6 +5527,15 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
             <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
             <path d="M3 3v5h5"></path>
           </svg>
+        </button>
+        <button type="button" class="kt-circle-btn" id="kt-incognito-btn" title="シークレット視聴モード（履歴・学習を一時停止）" aria-label="シークレットモード切替">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h20"/><path d="M5 12l2-6h10l2 6"/><circle cx="8" cy="16.5" r="2.5"/><circle cx="16" cy="16.5" r="2.5"/><path d="M10.5 16.5h3"/></svg>
+        </button>
+        <button type="button" class="kt-circle-btn" id="kt-decoy-cfg-btn" title="偽装テーマ選択（神戸グルメ / 学習ノート / 経済ニュース）" aria-label="偽装テーマ設定">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10"/><path d="M9 18v2M15 18v2"/></svg>
+        </button>
+        <button type="button" class="kt-circle-btn" id="kt-panic-btn" title="クイック偽装：偽装画面へ即復帰 (Shift+Esc / Alt+G)" aria-label="偽装画面へ即復帰">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9.5 12l2 2 3.5-4"/></svg>
         </button>
         <button type="button" id="tai-notify-button" class="tai-notify-button" title="通知" aria-label="通知を開く">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 6.8L6 2.8l3.8 2.2M16.5 6.8L18 2.8l-3.8 2.2"/><path d="M18 9a6 6 0 0 0-12 0c0 6.5-3 6.5-3 8.5h18c0-2-3-2-3-8.5Z"/><path d="M10 21h4"/></svg>
@@ -4737,6 +5637,37 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
     <span class="kt-bottom-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 7.5L8.6 4l2.7 2.2h1.4L15.4 4l1.1 3.5"/><circle cx="12" cy="10" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></span><span>マイページ</span>
   </button>
 </nav>
+
+<aside class="kt-miniplayer" id="kt-miniplayer" aria-label="ミニプレイヤー">
+  <div class="kt-mini-stage" id="kt-mini-stage" title="クリックで視聴画面へ戻る">
+    <video id="kt-mini-video" playsinline referrerpolicy="no-referrer"></video>
+    <audio id="kt-mini-audio" referrerpolicy="no-referrer" style="display:none"></audio>
+    <div class="kt-mini-audio-art" id="kt-mini-audio-art"></div>
+    <div class="kt-mini-stage-overlay">
+      <button type="button" class="kt-mini-icon-btn" id="kt-mini-expand" title="視聴画面へ拡大" aria-label="視聴画面へ拡大">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+      </button>
+      <button type="button" class="kt-mini-icon-btn" id="kt-mini-close" title="ミニプレイヤーを閉じる" aria-label="閉じる">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="kt-mini-bar">
+    <div class="kt-mini-meta" id="kt-mini-meta" title="視聴画面へ戻る">
+      <div class="kt-mini-title" id="kt-mini-title">再生中</div>
+      <div class="kt-mini-chan" id="kt-mini-chan"></div>
+    </div>
+    <div class="kt-mini-ctrls">
+      <button type="button" class="kt-mini-ctrl-btn" id="kt-mini-play" title="再生 / 一時停止" aria-label="再生・一時停止">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+      </button>
+      <button type="button" class="kt-mini-ctrl-btn" id="kt-mini-mute" title="ミュート切替" aria-label="ミュート切替">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="kt-mini-progress"><div class="kt-mini-progress-fill" id="kt-mini-progress-fill"></div></div>
+</aside>
 
 <div class="kt-toast" id="kt-toast"></div>
 
@@ -6741,7 +7672,15 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
     }
     function sortUrls(urls) {
       const now = Date.now();
-      return (urls || []).slice().sort((a, b) => {
+      const list = (urls || []).slice();
+      // 全ホストがクールダウン中で通信が詰むのを防ぐ自動解凍
+      if (list.length > 0 && list.every((u) => { const h = hosts.get(hostOf(u)); return h && h.cooldownUntil > now; })) {
+        list.forEach((u) => {
+          const h = hosts.get(hostOf(u));
+          if (h) { h.cooldownUntil = 0; h.streak = Math.min(1, h.streak); }
+        });
+      }
+      return list.sort((a, b) => {
         const ha = hosts.get(hostOf(a)) || { cooldownUntil: 0, emaMs: 400, streak: 0 };
         const hb = hosts.get(hostOf(b)) || { cooldownUntil: 0, emaMs: 400, streak: 0 };
         const ca = ha.cooldownUntil > now ? 1 : 0;
@@ -9327,17 +10266,74 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
     };
   }
 
+  const STREAM_PERSIST_KEY = "nekotube_stream_cache_v8";
+  function readPersistedStream(videoId) {
+    try {
+      const raw = sessionStorage.getItem(STREAM_PERSIST_KEY);
+      if (!raw) return null;
+      const map = JSON.parse(raw);
+      const entry = map && map[videoId];
+      if (!entry || !entry.data || Date.now() >= entry.exp) return null;
+      const u = (entry.data.combined && entry.data.combined[0] && entry.data.combined[0].url)
+        || (entry.data.hqList && entry.data.hqList[0] && entry.data.hqList[0].url)
+        || (entry.data.audioList && entry.data.audioList[0] && entry.data.audioList[0].url)
+        || entry.data.hlsManifestUrl || "";
+      if (!u || getStreamUrlRemainingSec(u) < 180) return null;
+      return entry;
+    } catch (_) { return null; }
+  }
+  function writePersistedStream(videoId, data, exp) {
+    try {
+      const raw = sessionStorage.getItem(STREAM_PERSIST_KEY);
+      const map = raw ? JSON.parse(raw) : {};
+      const slim = {
+        videoId: data.videoId,
+        combined: (data.combined || []).slice(0, 4),
+        hqList: (data.hqList || []).slice(0, 6),
+        audioList: (data.audioList || []).slice(0, 4),
+        hlsManifestUrl: data.hlsManifestUrl || "",
+        videoDetails: data.videoDetails || {},
+        isFastStart: Boolean(data.isFastStart)
+      };
+      map[videoId] = { data: slim, exp };
+      const keys = Object.keys(map);
+      if (keys.length > 18) {
+        keys.sort((a, b) => (map[a].exp || 0) - (map[b].exp || 0));
+        while (keys.length > 14) delete map[keys.shift()];
+      }
+      sessionStorage.setItem(STREAM_PERSIST_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
+
   async function resolveDirectStreams(videoId, opts = {}) {
     const forceRefresh = Boolean(opts && opts.forceRefresh);
     const fastStart = opts && typeof opts.fastStart === "boolean" ? opts.fastStart : true;
-    const cached = !forceRefresh ? streamCache.get(videoId) : null;
+    let cached = !forceRefresh ? streamCache.get(videoId) : null;
+    if (!cached && !forceRefresh) {
+      const persisted = readPersistedStream(videoId);
+      if (persisted) {
+        streamCache.set(videoId, persisted);
+        cached = persisted;
+      }
+    }
     const sampleUrl = cached && cached.data && ((cached.data.combined && cached.data.combined[0] && cached.data.combined[0].url) || (cached.data.hqList && cached.data.hqList[0] && cached.data.hqList[0].url) || (cached.data.audioList && cached.data.audioList[0] && cached.data.audioList[0].url) || cached.data.hlsManifestUrl || "");
     if (cached && Date.now() < cached.exp && !isStreamUrlExpired(sampleUrl) && (fastStart || !cached.data.isFastStart)) {
       TaiAI.noteCacheHit(false);
+      // 署名URL残時間が15分未満ならバックグラウンドで先行更新（再生は待たせない）
+      const remSec = getStreamUrlRemainingSec(sampleUrl);
+      if (remSec > 0 && remSec < 900 && !streamInflight.has(videoId + "|bg")) {
+        const bgP = resolveDirectStreams(videoId, { forceRefresh: true, fastStart: false }).catch(() => null).finally(() => streamInflight.delete(videoId + "|bg"));
+        streamInflight.set(videoId + "|bg", bgP);
+      }
       return cached.data;
     }
     const inflightKey = videoId + (fastStart ? "|fast" : "|full");
-    if (!forceRefresh && streamInflight.has(inflightKey)) return streamInflight.get(inflightKey);
+    if (!forceRefresh && streamInflight.has(inflightKey)) {
+      return Promise.race([
+        streamInflight.get(inflightKey),
+        new Promise((r) => setTimeout(() => { streamInflight.delete(inflightKey); r(null); }, 14000))
+      ]).then((res) => res || resolveDirectStreams(videoId, { ...opts, forceRefresh: true }));
+    }
     if (!forceRefresh && fastStart && streamInflight.has(videoId + "|full")) return streamInflight.get(videoId + "|full");
 
     const task = (async () => {
@@ -10339,13 +11335,23 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
     });
   }
 
+  let incognitoMode = false;
+  function setIncognitoMode(on) {
+    incognitoMode = Boolean(on);
+    document.body.classList.toggle("kt-incognito-on", incognitoMode);
+    const btn = document.getElementById("kt-incognito-btn");
+    if (btn) btn.classList.toggle("active", incognitoMode);
+    showToast(incognitoMode ? "🕶 シークレット視聴モード ON（履歴・学習を停止）" : "シークレット視聴モードを解除しました");
+  }
   function libraryRemember(v,kind="video"){
+    if (incognitoMode) return;
     const id=v&&v.videoId;if(!/^[\w-]{11}$/.test(id||""))return;
     const old=library.history.find(x=>x.id===id)||{};
     const item={...old,id,title:String(v.title||old.title||"動画").slice(0,180),channelName:String(v.channelName||old.channelName||"").slice(0,100),channelId:v.channelId||old.channelId||"",kind,at:Date.now(),position:old.position||0};
     library.history=[item,...library.history.filter(x=>x.id!==id)].slice(0,500);librarySave();
   }
   function libraryPosition(id,time,duration){
+    if (incognitoMode) return;
     const entry=library.history.find(x=>x.id===id);
     if(!entry||!Number.isFinite(time)||time<0)return;
     const t=Number.isFinite(duration)&&duration>0&&time>=duration-5?0:Math.round(time);
@@ -10440,15 +11446,210 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
       librarySave();saveLibraryToCookies();showToast("バックアップを統合しました");loadLibraryPage("favorites");
     }catch(_){showToast("正しいバックアップJSONではありません");}
   }
+
+  // === v8.0: 自作再生リスト共有コード・URL・QR書き出し＆取り込み ===
+  function encodeSharedPlaylist(pl) {
+    if (!pl || !Array.isArray(pl.items)) return "";
+    const payload = {
+      v: 1,
+      n: String(pl.name || "共有プレイリスト").slice(0, 60),
+      i: pl.items.slice(0, 60).map((it) => [
+        String(it.videoId || it.id || ""),
+        String(it.title || "").slice(0, 80),
+        String(it.channelName || "").slice(0, 40)
+      ]).filter((x) => /^[\w-]{11}$/.test(x[0]))
+    };
+    const json = JSON.stringify(payload);
+    const bytes = new TextEncoder().encode(json);
+    let bin = "";
+    bytes.forEach((b) => { bin += String.fromCharCode(b); });
+    const b64 = btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    return "NTPL1:" + b64;
+  }
+
+  function decodeSharedPlaylist(rawInput) {
+    const str = String(rawInput || "").trim();
+    if (!str) return null;
+    let b64 = "";
+    const mUrl = str.match(/[#?&]ntpl=([A-Za-z0-9_-]+)/);
+    if (mUrl) b64 = mUrl[1];
+    else if (str.startsWith("NTPL1:")) b64 = str.slice(6).trim();
+    else if (/^[A-Za-z0-9_-]{16,}$/.test(str)) b64 = str;
+    if (!b64) return null;
+    try {
+      const pad = b64.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((b64.length + 3) % 4);
+      const bin = atob(pad);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const parsed = JSON.parse(new TextDecoder().decode(bytes));
+      if (!parsed || !Array.isArray(parsed.i) || parsed.i.length === 0) return null;
+      const items = parsed.i.map((row) => ({
+        videoId: String(row[0] || ""),
+        title: String(row[1] || row[0] || "動画"),
+        channelName: String(row[2] || ""),
+        channelId: "",
+        addedAt: Date.now()
+      })).filter((x) => /^[\w-]{11}$/.test(x.videoId));
+      if (!items.length) return null;
+      return { name: String(parsed.n || "共有プレイリスト").slice(0, 60), items };
+    } catch (_) { return null; }
+  }
+
+  function openPlaylistShareModal(pl) {
+    if (!pl || !Array.isArray(pl.items) || pl.items.length === 0) {
+      showToast("共有できる動画がプレイリストに入っていません");
+      return;
+    }
+    const code = encodeSharedPlaylist(pl);
+    const b64 = code.replace(/^NTPL1:/, "");
+    const baseHref = (location.href || "").split("#")[0];
+    const shareUrl = `${baseHref}#ntpl=${b64}`;
+    const qrSvg = typeof buildVisualQrSvg === "function" ? buildVisualQrSvg(shareUrl.length <= 280 ? shareUrl : code.slice(0, 260)) : "";
+    taiOpenCustomModal({
+      title: `🔗 再生リストを共有「${pl.name}」`,
+      bodyHtml: `
+        <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:10px;">
+          収録動画: <strong>${pl.items.length}件</strong>（共有コードまたはURLをコピーして別端末・友達へ渡せます）
+        </div>
+        ${qrSvg ? `<div style="display:flex;justify-content:center;margin:10px 0;"><div style="background:#fff;padding:10px;border-radius:12px;width:160px;height:160px;">${qrSvg}</div></div>` : ""}
+        <div style="font-size:12px;font-weight:700;margin:8px 0 4px;">共有コード</div>
+        <div style="display:flex;gap:6px;margin-bottom:10px;">
+          <input type="text" class="kt-modal-input" data-pl-share-code readonly value="${esc(code)}" style="margin:0;font-family:monospace;font-size:11.5px;">
+          <button type="button" class="kt-modal-btn kt-modal-btn-primary" data-copy-code style="white-space:nowrap;">コピー</button>
+        </div>
+        <div style="font-size:12px;font-weight:700;margin:8px 0 4px;">共有URL（開くだけで自動取込）</div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" class="kt-modal-input" data-pl-share-url readonly value="${esc(shareUrl)}" style="margin:0;font-family:monospace;font-size:11.5px;">
+          <button type="button" class="kt-modal-btn kt-modal-btn-cancel" data-copy-url style="white-space:nowrap;">URLコピー</button>
+        </div>
+      `,
+      onMount: (el) => {
+        el.querySelector("[data-copy-code]").addEventListener("click", () => taiCopyText(code, "プレイリスト共有コードをコピーしました"));
+        el.querySelector("[data-copy-url]").addEventListener("click", () => taiCopyText(shareUrl, "プレイリスト共有URLをコピーしました"));
+      }
+    });
+  }
+
+  function openPlaylistImportModal(prefill = "") {
+    taiOpenCustomModal({
+      title: "📥 共有プレイリストを取り込む",
+      bodyHtml: `
+        <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:8px;">
+          共有コード（<code>NTPL1:...</code>）または <code>#ntpl=...</code> 付きURLを貼り付けてください。
+        </div>
+        <textarea class="kt-modal-input" data-pl-imp-input rows="3" placeholder="NTPL1:... または共有URLを貼り付け" style="font-family:monospace;font-size:12px;resize:vertical;">${esc(prefill)}</textarea>
+        <div data-pl-imp-preview style="font-size:12.5px;margin:8px 0 12px;padding:10px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid var(--border-color);color:var(--text-secondary);">コードを貼り付けるとプレビューが表示されます</div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+          <button type="button" class="kt-modal-btn kt-modal-btn-cancel" data-pl-imp-save disabled>リストに保存</button>
+          <button type="button" class="kt-modal-btn kt-modal-btn-primary" data-pl-imp-play disabled>保存して今すぐ再生</button>
+        </div>
+      `,
+      onMount: (el, close) => {
+        const inp = el.querySelector("[data-pl-imp-input]");
+        const prev = el.querySelector("[data-pl-imp-preview]");
+        const saveBtn = el.querySelector("[data-pl-imp-save]");
+        const playBtn = el.querySelector("[data-pl-imp-play]");
+        let decoded = null;
+        const refreshPreview = () => {
+          decoded = decodeSharedPlaylist(inp.value);
+          if (!decoded) {
+            prev.innerHTML = inp.value.trim() ? '<span style="color:#f87171;">有効な共有コードまたはURLではありません</span>' : "コードを貼り付けるとプレビューが表示されます";
+            saveBtn.disabled = true;
+            playBtn.disabled = true;
+            return;
+          }
+          const sampleTitles = decoded.items.slice(0, 3).map((x) => `・${esc(x.title)}`).join("<br>");
+          prev.innerHTML = `<strong style="color:var(--text-primary);">${esc(decoded.name)}</strong>（${decoded.items.length}件）<div style="margin-top:4px;font-size:11.5px;">${sampleTitles}${decoded.items.length > 3 ? `<br>…ほか ${decoded.items.length - 3}件` : ""}</div>`;
+          saveBtn.disabled = false;
+          playBtn.disabled = false;
+        };
+        const commitImport = (andPlay) => {
+          if (!decoded) return;
+          const newPl = { id: "pl_" + Date.now(), name: decoded.name, items: decoded.items.slice() };
+          taiStudio.playlists.unshift(newPl);
+          taiStudioSave();
+          showToast(`再生リスト「${newPl.name}」(${newPl.items.length}件)を取り込みました`);
+          close();
+          if (andPlay && newPl.items.length > 0) {
+            const queue = newPl.items.map((x) => ({
+              videoId: x.videoId,
+              title: x.title || "動画",
+              channelName: x.channelName || "",
+              channelId: x.channelId || "",
+              thumbnail: "https://i.ytimg.com/vi/" + encodeURIComponent(x.videoId) + "/hqdefault.jpg",
+              duration: ""
+            }));
+            openWatch(queue[0].videoId, true, { playlistId: "LOCAL_" + newPl.id, initialQueue: queue, queueTitle: newPl.name });
+          }
+        };
+        inp.addEventListener("input", refreshPreview);
+        saveBtn.addEventListener("click", () => commitImport(false));
+        playBtn.addEventListener("click", () => commitImport(true));
+        refreshPreview();
+      }
+    });
+  }
+
+  function openCustomPlaylistsManagerModal() {
+    const renderBody = (el, close) => {
+      const listHtml = taiStudio.playlists.length === 0
+        ? '<div style="font-size:13px;color:var(--text-secondary);padding:14px 0;">自作再生リストはまだありません。動画の「＋ 保存」または「共有コード取込」から作成できます。</div>'
+        : taiStudio.playlists.map((pl) => `
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border-radius:10px;border:1px solid var(--border-color);margin-bottom:8px;flex-wrap:wrap;">
+            <div style="min-width:0;flex:1;">
+              <div style="font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(pl.name)}</div>
+              <div style="font-size:11.5px;color:var(--text-secondary);">${pl.items.length}件の動画</div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="kt-modal-btn kt-modal-btn-primary" data-plm-play="${esc(pl.id)}" style="padding:5px 10px;font-size:12px;">▶ 再生</button>
+              <button type="button" class="kt-modal-btn kt-modal-btn-cancel" data-plm-share="${esc(pl.id)}" style="padding:5px 10px;font-size:12px;">🔗 共有</button>
+              <button type="button" class="kt-modal-btn kt-modal-btn-cancel" data-plm-del="${esc(pl.id)}" style="padding:5px 10px;font-size:12px;color:#f87171;">削除</button>
+            </div>
+          </div>
+        `).join("");
+      el.querySelector("[data-cm-body]").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+          <span style="font-size:12.5px;color:var(--text-secondary);">自作リストの再生・共有コード発行・取り込み</span>
+          <button type="button" class="kt-modal-btn kt-modal-btn-primary" data-plm-import style="padding:6px 12px;font-size:12px;">📥 共有コードから取込</button>
+        </div>
+        ${listHtml}
+      `;
+      el.querySelector("[data-plm-import]").addEventListener("click", () => { close(); openPlaylistImportModal(); });
+      el.querySelectorAll("[data-plm-play]").forEach((b) => b.addEventListener("click", () => {
+        const pl = taiStudio.playlists.find((p) => p.id === b.dataset.plmPlay);
+        if (!pl || !pl.items.length) { showToast("再生できる動画がありません"); return; }
+        const queue = pl.items.map((x) => ({
+          videoId: x.videoId, title: x.title || "動画", channelName: x.channelName || "", channelId: x.channelId || "",
+          thumbnail: "https://i.ytimg.com/vi/" + encodeURIComponent(x.videoId) + "/hqdefault.jpg", duration: ""
+        }));
+        close();
+        openWatch(queue[0].videoId, true, { playlistId: "LOCAL_" + pl.id, initialQueue: queue, queueTitle: pl.name });
+      }));
+      el.querySelectorAll("[data-plm-share]").forEach((b) => b.addEventListener("click", () => {
+        const pl = taiStudio.playlists.find((p) => p.id === b.dataset.plmShare);
+        if (pl) { close(); openPlaylistShareModal(pl); }
+      }));
+      el.querySelectorAll("[data-plm-del]").forEach((b) => b.addEventListener("click", () => {
+        taiStudio.playlists = taiStudio.playlists.filter((p) => p.id !== b.dataset.plmDel);
+        taiStudioSave();
+        showToast("再生リストを削除しました");
+        renderBody(el, close);
+      }));
+    };
+    taiOpenCustomModal({ title: "📂 自作プレイリスト管理・共有", onMount: (el, close) => renderBody(el, close) });
+  }
+
   function libraryToolbar(){
     const bar=document.createElement("div");bar.className="yt-library-toolbar";
     const cookieBadge=document.createElement("span");cookieBadge.className="tai-cookie-badge";
     cookieBadge.textContent=TaiCookieStore.isWritable()?"🍪 Cookie永続保存 ON":"💾 ローカル永続保存";
+    const plMgr=document.createElement("button");plMgr.textContent="📂 自作リスト共有";plMgr.onclick=openCustomPlaylistsManagerModal;
+    const plImp=document.createElement("button");plImp.textContent="📥 共有リスト取込";plImp.onclick=()=>openPlaylistImportModal();
     const exp=document.createElement("button");exp.textContent="↓ バックアップ";exp.onclick=libraryExport;
     const imp=document.createElement("button");imp.textContent="↑ 復元";
     const file=document.createElement("input");file.type="file";file.accept=".json,application/json";file.hidden=true;
     imp.onclick=()=>file.click();file.onchange=()=>{if(file.files[0])libraryImport(file.files[0]);file.value="";};
-    bar.append(cookieBadge,exp,imp,file);return bar;
+    bar.append(cookieBadge,plMgr,plImp,exp,imp,file);return bar;
   }
   function loadProfilePage(pushHist = false) {
     beginViewTransition({ view: "feed", category: "profile", query: "", pushHist });
@@ -11444,7 +12645,350 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
     }
   }
 
-  function stopAllMediaElements() {
+
+
+  // === v9.0: 動的再生キュー＆「次に再生」エンジン (NekoQueue) ===
+  const NekoQueue = (() => {
+    let items = [];
+    const norm = (v) => ({
+      videoId: String((v && (v.videoId || v.id)) || ""),
+      title: String((v && v.title) || "動画").slice(0, 140),
+      channelName: String((v && v.channelName) || "").slice(0, 80),
+      channelId: String((v && v.channelId) || ""),
+      thumbnail: "https://i.ytimg.com/vi/" + encodeURIComponent(String((v && (v.videoId || v.id)) || "")) + "/hqdefault.jpg",
+      duration: String((v && v.duration) || "")
+    });
+    function notifyUi() {
+      if (typeof window.__nekoRefreshQueueUi === "function") {
+        try { window.__nekoRefreshQueueUi(); } catch (_) {}
+      }
+    }
+    function playNext(v) {
+      const it = norm(v);
+      if (!/^[\w-]{11}$/.test(it.videoId)) return;
+      items = items.filter((x) => x.videoId !== it.videoId);
+      const curIdx = currentVideoId ? items.findIndex((x) => x.videoId === currentVideoId) : -1;
+      if (curIdx >= 0) items.splice(curIdx + 1, 0, it);
+      else items.unshift(it);
+      showToast(`⏭ 「${it.title.slice(0, 24)}」を次に再生へ追加`);
+      notifyUi();
+    }
+    function enqueue(v) {
+      const it = norm(v);
+      if (!/^[\w-]{11}$/.test(it.videoId)) return;
+      items = items.filter((x) => x.videoId !== it.videoId);
+      items.push(it);
+      showToast(`＋ 「${it.title.slice(0, 24)}」をキュー末尾に追加 (${items.length}件)`);
+      notifyUi();
+    }
+    function removeAt(idx) {
+      if (idx < 0 || idx >= items.length) return;
+      items.splice(idx, 1);
+      notifyUi();
+    }
+    function move(fromIdx, toIdx) {
+      if (fromIdx === toIdx || fromIdx < 0 || toIdx < 0 || fromIdx >= items.length || toIdx >= items.length) return;
+      const [m] = items.splice(fromIdx, 1);
+      items.splice(toIdx, 0, m);
+      notifyUi();
+    }
+    function shuffle(curVid) {
+      if (items.length <= 1) return;
+      const curIdx = curVid ? items.findIndex((x) => x.videoId === curVid) : -1;
+      const head = curIdx >= 0 ? items.slice(0, curIdx + 1) : [];
+      const rest = curIdx >= 0 ? items.slice(curIdx + 1) : items.slice();
+      for (let i = rest.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [rest[i], rest[j]] = [rest[j], rest[i]];
+      }
+      items = [...head, ...rest];
+      showToast("🔀 再生キューをシャッフルしました");
+      notifyUi();
+    }
+    function clear() {
+      items = [];
+      showToast("再生キューをクリアしました");
+      notifyUi();
+    }
+    function popNextAfter(curVid) {
+      if (!items.length) return null;
+      const idx = curVid ? items.findIndex((x) => x.videoId === curVid) : -1;
+      if (idx >= 0) {
+        if (idx + 1 < items.length) return items[idx + 1];
+        return null;
+      }
+      const next = items.shift();
+      notifyUi();
+      return next || null;
+    }
+    function saveAsPlaylist() {
+      if (!items.length) { showToast("保存する動画がキューにありません"); return; }
+      const name = "キュー保存 " + new Date().toLocaleDateString("ja-JP");
+      taiStudio.playlists.unshift({
+        id: "pl_" + Date.now(),
+        name,
+        items: items.map((x) => ({ ...x, addedAt: Date.now() }))
+      });
+      taiStudioSave();
+      showToast(`💾 再生キュー(${items.length}件)を「${name}」として保存しました`);
+    }
+    return {
+      getItems: () => items,
+      playNext,
+      enqueue,
+      removeAt,
+      move,
+      shuffle,
+      clear,
+      popNextAfter,
+      saveAsPlaylist
+    };
+  })();
+
+  // === v8.0: 常駐ミニプレイヤー制御エンジン ===
+  const NekoMini = (() => {
+    let session = null;
+    let hlsInst = null;
+    let progTimer = null;
+
+    const getEls = () => ({
+      root: document.getElementById("kt-miniplayer"),
+      stage: document.getElementById("kt-mini-stage"),
+      video: document.getElementById("kt-mini-video"),
+      audio: document.getElementById("kt-mini-audio"),
+      art: document.getElementById("kt-mini-audio-art"),
+      title: document.getElementById("kt-mini-title"),
+      chan: document.getElementById("kt-mini-chan"),
+      playBtn: document.getElementById("kt-mini-play"),
+      muteBtn: document.getElementById("kt-mini-mute"),
+      expandBtn: document.getElementById("kt-mini-expand"),
+      closeBtn: document.getElementById("kt-mini-close"),
+      meta: document.getElementById("kt-mini-meta"),
+      fill: document.getElementById("kt-mini-progress-fill")
+    });
+
+    function destroyHls() {
+      if (hlsInst) { try { hlsInst.destroy(); } catch (_) {} hlsInst = null; }
+    }
+
+    function syncPlayUi() {
+      const e = getEls();
+      if (!e.root || !session) return;
+      const mEl = session.isAudioOnly ? e.audio : e.video;
+      const paused = !mEl || mEl.paused;
+      e.root.classList.toggle("paused", paused);
+      if (e.playBtn) {
+        e.playBtn.innerHTML = paused
+          ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>'
+          : '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>';
+      }
+      if (e.muteBtn && mEl) {
+        e.muteBtn.innerHTML = mEl.muted
+          ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>'
+          : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+      }
+    }
+
+    function stop(clearSession = true) {
+      const e = getEls();
+      if (progTimer) { clearInterval(progTimer); progTimer = null; }
+      destroyHls();
+      if (e.video) {
+        try { e.video.pause(); e.video.removeAttribute("src"); e.video.load(); } catch (_) {}
+      }
+      if (e.audio) {
+        try { e.audio.pause(); e.audio.removeAttribute("src"); e.audio.load(); } catch (_) {}
+      }
+      if (e.root) e.root.classList.remove("active", "paused");
+      if (clearSession) session = null;
+    }
+
+    function pauseOnly() {
+      const e = getEls();
+      if (e.video) { try { e.video.pause(); e.video.muted = true; } catch (_) {} }
+      if (e.audio) { try { e.audio.pause(); e.audio.muted = true; } catch (_) {} }
+      syncPlayUi();
+    }
+
+    function activate(s) {
+      const e = getEls();
+      if (!e.root || !s || !s.videoId) return;
+      stop(false);
+      session = { ...s };
+      e.title.textContent = s.title || s.videoId;
+      e.chan.textContent = s.channelName || "";
+      e.stage.classList.toggle("audio-only", Boolean(s.isAudioOnly));
+      if (e.art) e.art.style.backgroundImage = `url("https://i.ytimg.com/vi/${encodeURIComponent(s.videoId)}/hqdefault.jpg")`;
+      e.root.classList.add("active");
+
+      const applySeekAndPlay = (el, t, shouldPlay) => {
+        if (!el) return;
+        el.playbackRate = s.playbackRate || 1;
+        el.muted = Boolean(s.muted);
+        const seekOnce = () => {
+          if (t > 0.5) { try { el.currentTime = t; } catch (_) {} }
+          if (shouldPlay) el.play().catch(() => {});
+          syncPlayUi();
+        };
+        if (el.readyState >= 1) seekOnce();
+        else el.addEventListener("loadedmetadata", seekOnce, { once: true });
+      };
+
+      if (s.isAudioOnly && s.audioUrl) {
+        e.audio.src = s.audioUrl;
+        e.audio.load();
+        applySeekAndPlay(e.audio, s.currentTime || 0, s.wasPlaying !== false);
+      } else if (s.videoUrl) {
+        e.video.src = s.videoUrl;
+        e.video.load();
+        applySeekAndPlay(e.video, s.currentTime || 0, s.wasPlaying !== false);
+        if (s.separateAudioUrl) {
+          e.audio.src = s.separateAudioUrl;
+          e.audio.load();
+          applySeekAndPlay(e.audio, s.currentTime || 0, s.wasPlaying !== false);
+        }
+      } else if (s.hlsUrl) {
+        if (e.video.canPlayType("application/vnd.apple.mpegurl")) {
+          e.video.src = s.hlsUrl;
+          e.video.load();
+          applySeekAndPlay(e.video, s.currentTime || 0, s.wasPlaying !== false);
+        } else if (window.Hls && window.Hls.isSupported()) {
+          hlsInst = new window.Hls({ enableWorker: true, maxBufferLength: 16 });
+          hlsInst.loadSource(s.hlsUrl);
+          hlsInst.attachMedia(e.video);
+          hlsInst.on(window.Hls.Events.MANIFEST_PARSED, () => {
+            applySeekAndPlay(e.video, s.currentTime || 0, s.wasPlaying !== false);
+          });
+        }
+      } else {
+        stop(true);
+        return;
+      }
+
+      progTimer = setInterval(() => {
+        if (!session) return;
+        const mEl = session.isAudioOnly ? e.audio : e.video;
+        if (!mEl) return;
+        const dur = Number.isFinite(mEl.duration) && mEl.duration > 0 ? mEl.duration : (session.duration || 0);
+        const cur = mEl.currentTime || 0;
+        session.currentTime = cur;
+        if (e.fill && dur > 0) e.fill.style.width = Math.min(100, (cur / dur) * 100) + "%";
+        if (session.separateAudioUrl && e.audio && !e.video.paused && Math.abs((e.audio.currentTime || 0) - cur) > 0.35) {
+          try { e.audio.currentTime = cur; } catch (_) {}
+        }
+        syncPlayUi();
+      }, 300);
+      syncPlayUi();
+    }
+
+    function expandToWatch() {
+      if (!session) return;
+      const e = getEls();
+      const mEl = session.isAudioOnly ? e.audio : e.video;
+      const pos = (mEl && Number.isFinite(mEl.currentTime) && mEl.currentTime > 0) ? mEl.currentTime : (session.currentTime || 0);
+      const s = { ...session };
+      if (pos > 0.5 && typeof NekoResumeStore !== "undefined") {
+        try { NekoResumeStore.save(s.videoId, pos, s.duration || 0); } catch (_) {}
+      }
+      stop(true);
+      openWatch(s.videoId, true, {
+        preferredMode: s.isAudioOnly ? "audio" : undefined,
+        playlistId: s.playlistId || "",
+        initialQueue: s.queue || null,
+        queueTitle: s.queueTitle || ""
+      });
+    }
+
+    function bindEventsOnce() {
+      const e = getEls();
+      if (!e.root || e.root.dataset.bound === "1") return;
+      e.root.dataset.bound = "1";
+      e.playBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (!session) return;
+        const mEl = session.isAudioOnly ? e.audio : e.video;
+        if (mEl.paused) {
+          mEl.play().catch(() => {});
+          if (session.separateAudioUrl && e.audio) e.audio.play().catch(() => {});
+        } else {
+          mEl.pause();
+          if (session.separateAudioUrl && e.audio) e.audio.pause();
+        }
+        syncPlayUi();
+      });
+      e.muteBtn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        if (!session) return;
+        const mEl = session.isAudioOnly ? e.audio : e.video;
+        mEl.muted = !mEl.muted;
+        if (session.separateAudioUrl && e.audio) e.audio.muted = mEl.muted;
+        syncPlayUi();
+      });
+      e.expandBtn.addEventListener("click", (ev) => { ev.stopPropagation(); expandToWatch(); });
+      e.meta.addEventListener("click", () => expandToWatch());
+      e.stage.addEventListener("click", (ev) => {
+        if (ev.target && ev.target.closest && ev.target.closest("button")) return;
+        expandToWatch();
+      });
+      e.closeBtn.addEventListener("click", (ev) => { ev.stopPropagation(); stop(true); });
+    }
+
+    function captureActiveWatchForMini() {
+      if (currentView !== "watch" || !currentVideoId) return null;
+      const vEl = document.getElementById("kt-video");
+      const aEl = document.getElementById("kt-audio");
+      const aoEl = document.getElementById("kt-audio-only");
+      const isAudioOnly = Boolean(aoEl && aoEl.src && !aoEl.paused && aoEl.style.display !== "none");
+      const activeEl = isAudioOnly ? aoEl : vEl;
+      if (!activeEl || activeEl.paused || activeEl.ended) return null;
+      const cached = streamCache.get(currentVideoId);
+      const cData = cached && cached.data;
+      let videoUrl = "";
+      let separateAudioUrl = "";
+      let audioUrl = "";
+      let hlsUrl = "";
+      if (isAudioOnly) {
+        audioUrl = aoEl.currentSrc || aoEl.src || (cData && cData.audioList && cData.audioList[0] && cData.audioList[0].url) || "";
+      } else {
+        const curSrc = vEl.currentSrc || vEl.src || "";
+        if (curSrc && !curSrc.startsWith("blob:")) {
+          videoUrl = curSrc;
+          if (aEl && aEl.src && !aEl.src.startsWith("blob:")) separateAudioUrl = aEl.currentSrc || aEl.src;
+        } else if (cData) {
+          if (cData.combined && cData.combined[0]) videoUrl = cData.combined[0].url;
+          else if (cData.hlsManifestUrl) hlsUrl = cData.hlsManifestUrl;
+          else if (cData.hqList && cData.hqList[0]) {
+            videoUrl = cData.hqList[0].url;
+            separateAudioUrl = cData.hqList[0].audioUrl || (cData.audioList && cData.audioList[0] && cData.audioList[0].url) || "";
+          }
+        }
+      }
+      if (!videoUrl && !audioUrl && !hlsUrl) return null;
+      return {
+        videoId: currentVideoId,
+        title: (vEl && vEl.dataset && vEl.dataset.videoTitle) || document.getElementById("kt-w-title")?.textContent || currentVideoId,
+        channelName: (vEl && vEl.dataset && vEl.dataset.channelName) || "",
+        channelId: (vEl && vEl.dataset && vEl.dataset.channelId) || "",
+        currentTime: activeEl.currentTime || 0,
+        duration: Number.isFinite(activeEl.duration) ? activeEl.duration : 0,
+        playbackRate: activeEl.playbackRate || 1,
+        muted: Boolean(activeEl.muted),
+        wasPlaying: true,
+        isAudioOnly,
+        videoUrl,
+        separateAudioUrl,
+        audioUrl,
+        hlsUrl,
+        playlistId: activePlaylistId || "",
+        queue: Array.isArray(playlistQueue) && playlistQueue.length > 0 ? playlistQueue.slice() : null,
+        queueTitle: playlistQueueTitle || ""
+      };
+    }
+
+    return { activate, stop, pauseOnly, expandToWatch, bindEventsOnce, captureActiveWatchForMini, isActive: () => Boolean(session) };
+  })();
+
+  function stopAllMediaElements(opts = {}) {
     ["kt-video", "kt-audio", "kt-audio-only"].forEach((id) => {
       const el = document.getElementById(id);
       if (!el) return;
@@ -11452,6 +12996,7 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
       try { if (el.srcObject) el.srcObject = null; } catch (_) {}
       try { el.removeAttribute("src"); el.load(); } catch (_) {}
     });
+    if (opts && opts.stopMini) NekoMini.stop(true);
   }
 
   function updateHeaderState() {
@@ -11571,8 +13116,16 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
       try { currentViewAbortCtrl.abort(); } catch (_) {}
       currentViewAbortCtrl = typeof AbortController !== "undefined" ? new AbortController() : null;
     }
+    const pendingMiniSession = (currentView === "watch" && view !== "watch" && view !== "shorts")
+      ? NekoMini.captureActiveWatchForMini()
+      : null;
+    if (view === "watch" || view === "shorts") NekoMini.stop(true);
     clearActiveAutoLoad();
     stopAllMediaElements();
+    if (pendingMiniSession) {
+      NekoMini.bindEventsOnce();
+      NekoMini.activate(pendingMiniSession);
+    }
     const reqToken = ++viewSeqToken;
     currentView = view;
     if (category !== null) currentCategory = category;
@@ -11694,10 +13247,16 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
           <div class="kt-card-title">${esc(v.title)}</div>
           ${chanHtml}
           <div class="kt-card-meta">${esc(metaLine)}</div>
+          ${v._recReason ? `<span class="kt-rec-badge">${esc(v._recReason)}</span>` : ""}
+          ${!v.isPlaylist && v.videoId ? `<div class="kt-card-q-actions"><button type="button" class="kt-card-q-btn" data-q-next title="現在の動画のすぐ次に再生">⏭ 次に再生</button><button type="button" class="kt-card-q-btn" data-q-add title="再生キューの末尾に追加">＋ キュー</button></div>` : ""}
         </div>
       </div>
     `;
 
+    const qNextBtn = card.querySelector("[data-q-next]");
+    if (qNextBtn) qNextBtn.addEventListener("click", (e) => { e.stopPropagation(); NekoQueue.playNext(v); });
+    const qAddBtn = card.querySelector("[data-q-add]");
+    if (qAddBtn) qAddBtn.addEventListener("click", (e) => { e.stopPropagation(); NekoQueue.enqueue(v); });
     const favBtn = card.querySelector("[data-fav-vid]");
     if (favBtn) {
       favBtn.addEventListener("click", (e) => {
@@ -12037,6 +13596,7 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
     try { localStorage.setItem(HOME_KEY, JSON.stringify({history:homeHistory.slice(-100),hidden:homeHidden.slice(-100)})); } catch (_) {}
   }
   function homeTrack(v, kind = "video") {
+    if (incognitoMode) return;
     if (!v || !/^[\w-]{11}$/.test(v.videoId || "")) return;
     homeHistory.push({id:v.videoId,title:String(v.title || "").slice(0,150),channel:String(v.channelName || "").slice(0,90),genre:analyticsGenre(v),kind,time:Date.now()});
     homeHistory = homeHistory.slice(-100);
@@ -12347,16 +13907,43 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
       ].map((s) => String(s).toLowerCase()).filter((s) => s.length >= 2);
       const jpRe = /[\u3040-\u30ff\u4e00-\u9faf]/;
       const selectedGenreSet = new Set(Array.isArray(profileSettings.genres) ? profileSettings.genres : []);
+      const dislikeSet = new Set(taiStudio.dislikes || []);
+      const chAffinity = new Map();
+      (library.history || []).slice(0, 30).forEach((h, i) => {
+        const ck = h && (h.channelId || h.channelName);
+        if (ck) chAffinity.set(ck, (chAffinity.get(ck) || 0) + Math.max(1, 6 - Math.floor(i / 5)));
+      });
+      [...(library.likes || []).slice(0, 20), ...(library.favorites || []).slice(0, 20)].forEach((h) => {
+        const ck = h && (h.channelId || h.channelName);
+        if (ck) chAffinity.set(ck, (chAffinity.get(ck) || 0) + 8);
+      });
+      const likedTokenFreq = new Map();
+      [...(library.likes || []).slice(0, 15), ...(library.favorites || []).slice(0, 15), ...(library.history || []).slice(0, 15)].forEach((h) => {
+        String((h && h.title) || "").toLowerCase()
+          .replace(/[【】\[\]()（）「」『』!！?？・\/|｜:：,、。.#＃]/g, " ")
+          .split(/\s+/)
+          .filter((w) => w.length >= 2 && w.length <= 18)
+          .forEach((w) => likedTokenFreq.set(w, (likedTokenFreq.get(w) || 0) + 1));
+      });
+      const topLikedTokens = [...likedTokenFreq.entries()].sort((a, b) => b[1] - a[1]).slice(0, 18).map(([w]) => w);
       const scoreHomeVid = (v) => {
         let sc = homeRank(v);
         const hay = `${v.title || ""} ${v.channelName || ""}`.toLowerCase();
         const g = analyticsGenre(v);
-        if (selectedGenreSet.has(g)) sc += 38 * mixRatio;
-        if (v.channelId && subIdSet.has(v.channelId)) sc += 36;
-        for (const t of interestTerms) { if (hay.includes(t)) sc += 18; }
+        let recReason = "";
+        if (selectedGenreSet.has(g)) { sc += 40 * Math.max(0.4, mixRatio); recReason = recReason || "✨ 好みのジャンル"; }
+        if (v.channelId && subIdSet.has(v.channelId)) { sc += 44; recReason = "★ 登録チャンネル"; }
+        const aff = chAffinity.get(v.channelId) || chAffinity.get(v.channelName) || 0;
+        if (aff > 0) { sc += Math.min(34, aff * 3.5); if (!recReason && aff >= 6) recReason = "✨ よく見るチャンネル"; }
+        for (const t of interestTerms) { if (hay.includes(t)) { sc += 18; if (!recReason) recReason = "✨ あなたへのおすすめ"; } }
+        let tokHits = 0;
+        for (const tk of topLikedTokens) { if (hay.includes(tk)) { tokHits++; sc += 11; } }
+        if (tokHits >= 2 && !recReason) recReason = "✨ 視聴傾向にマッチ";
         if (region.gl === "JP" && jpRe.test(v.title || "")) sc += 14;
-        if (histIdSet.has(v.videoId)) sc -= 20;
-        return sc + Math.random() * 5;
+        if (histIdSet.has(v.videoId)) sc -= 26;
+        if (dislikeSet.has(v.videoId)) sc -= 120;
+        v._recReason = recReason;
+        return sc + Math.random() * 4;
       };
       regular=[...new Map(regular.map(v=>[v.videoId,{...v,trendBoost:trendBatch?18:0}])).values()]
         .filter(v=>!homeSeen.has(v.videoId) && !reportedSet.has(v.videoId));
@@ -13588,12 +15175,16 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
 
     mainEl.innerHTML = `
       <div class="kt-watch-layout" id="kt-watch-layout">
-        <div>
+        <div class="kt-watch-primary-col">
           <div class="kt-player-box" id="kt-player-box">
             <button type="button" class="kt-sound-unlock-btn" id="kt-sound-unlock" style="display:inline-flex;align-items:center;gap:6px;">${NekoIcons.svg("volOff","nk-ic-sm")}<span>タップして音を出す</span></button>
             <button type="button" class="kt-sb-undo-btn" id="kt-sb-undo">↩ 広告スキップを取り消す</button>
             <video id="kt-video" autoplay playsinline x-webkit-airplay="allow" preload="auto" referrerpolicy="no-referrer"></video>
             <audio id="kt-audio" preload="metadata" referrerpolicy="no-referrer" style="display:none"></audio>
+            <div class="kt-gesture-ripple left" id="kt-gesture-left"><span style="font-size:20px;">«</span><span id="kt-gesture-left-txt">-10秒</span></div>
+            <div class="kt-gesture-ripple right" id="kt-gesture-right"><span style="font-size:20px;">»</span><span id="kt-gesture-right-txt">+10秒</span></div>
+            <div class="kt-speed-boost-pill" id="kt-speed-boost-pill">▸▸ 2x 再生中</div>
+            <div class="kt-qual-switch-pill" id="kt-qual-switch-pill">画質切替中...</div>
             <div class="yt-caption-overlay" id="kt-caption-overlay" aria-live="polite"></div>
             <div class="yt-lock-overlay" id="kt-lock-overlay"><button type="button" class="yt-lock-unlock-btn" id="kt-lock-unlock" style="display:inline-flex;align-items:center;gap:6px;">${NekoIcons.svg("lock","nk-ic-sm")}<span>画面のロックを解除</span></button></div>
             <div class="yt-upnext-overlay" id="kt-upnext-overlay">
@@ -13645,12 +15236,16 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
                 <div class="yt-hud-row">
                   <div class="yt-hud-left">
                     <button type="button" class="yt-hud-time" id="kt-hud-time" title="タップで経過時間 / 残り時間を切替">0:00 / 0:00</button>
+                    <button type="button" class="yt-hud-chapter-pill" id="kt-hud-chapter" title="チャプター一覧へ移動"></button>
                     <div class="yt-vol-wrap">
                       <button type="button" class="yt-hud-icon-btn" id="kt-hud-mute" title="ミュート / 音量" aria-label="ミュート切替" style="width:32px;height:32px;">${NekoIcons.svg("volOn")}</button>
                       <input type="range" class="yt-vol-slider" id="kt-hud-vol" min="0" max="1" step="0.05" value="1" aria-label="音量">
                     </div>
                   </div>
                   <div class="yt-hud-right">
+                    <button type="button" class="yt-hud-icon-btn" id="kt-hud-mini" title="ミニプレイヤーで再生 (I)" aria-label="ミニプレイヤー" style="width:32px;height:32px;">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="11" y="11" width="9" height="7" rx="1.2" fill="currentColor" stroke="none"/></svg>
+                    </button>
                     <button type="button" class="yt-hud-icon-btn" id="kt-hud-fs" title="全画面表示 (F)" aria-label="全画面表示" style="width:32px;height:32px;">
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
                     </button>
@@ -13705,6 +15300,9 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
               <button type="button" class="yt-pill-btn" id="kt-w-report" title="問題を報告">${NekoIcons.svg("flag")}<span>報告</span></button>
               <button type="button" class="yt-pill-btn" id="kt-w-fav" data-fav-vid="${esc(videoId)}" data-fav-label="1" title="お気に入りに登録">${NekoIcons.svg("star")}<span>お気に入り</span></button>
               <button type="button" class="yt-pill-btn" id="kt-w-wl" data-wl-vid="${esc(videoId)}" data-wl-label="1" title="後で見るに追加">${NekoIcons.svg("clock")}<span>後で見る</span></button>
+              <button type="button" class="yt-pill-btn" id="kt-w-tools-toggle" title="5バンドEQ・AB区間リピート・深夜映像フィルター">🎚️ <span>EQ・AB・映像</span></button>
+              <button type="button" class="yt-pill-btn" id="kt-w-tr-toggle" title="文字起こし（トランスクリプト）検索パネル">📝 <span>文字起こし</span></button>
+              <button type="button" class="yt-pill-btn" id="kt-w-split-cmt" title="PC/タブレットでコメントを動画の横に同時表示">💬 <span>横並び</span></button>
               <button type="button" class="yt-pill-btn" id="kt-w-engine-toggle" title="再生方式・詳細コントロール">${NekoIcons.svg("sliders")}<span>再生設定</span></button>
             </div>
           </div>
@@ -13745,8 +15343,66 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
                 <button type="button" class="kt-sb-pill" id="kt-sb-toggle" title="SponsorBlock 広告区間自動スキップ">${NekoIcons.svg("catShield","nk-ic-sm")}<span>広告スキップ</span></button>
               </div>
             </div>
+            <div class="kt-tools-drawer" id="kt-tools-drawer">
+              <div class="kt-tools-tabs">
+                <button type="button" class="kt-tools-tab active" data-t-tab="eq">🎛️ 5バンドEQ & ブースト</button>
+                <button type="button" class="kt-tools-tab" data-t-tab="ab">🔁 AB区間リピート</button>
+                <button type="button" class="kt-tools-tab" data-t-tab="vfilter">🌙 映像・ブルーライト軽減</button>
+              </div>
+              <div class="kt-tools-pane active" data-t-pane="eq">
+                <div class="kt-preset-row">
+                  <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;cursor:pointer;margin-right:8px;">
+                    <input type="checkbox" id="kt-eq-enable"> EQ有効化
+                  </label>
+                  <button type="button" class="kt-preset-chip active" data-eq-preset="flat">フラット</button>
+                  <button type="button" class="kt-preset-chip" data-eq-preset="bass">重低音</button>
+                  <button type="button" class="kt-preset-chip" data-eq-preset="vocal">ボーカル強調</button>
+                  <button type="button" class="kt-preset-chip" data-eq-preset="night">ナイトモード</button>
+                  <button type="button" class="kt-preset-chip" data-eq-preset="treble">クリア高音</button>
+                </div>
+                <div class="kt-eq-grid">
+                  <div class="kt-eq-col"><span class="kt-eq-label">60Hz</span><input type="range" min="-12" max="12" step="1" value="0" data-eq-band="0"><span class="kt-eq-val" data-eq-val="0">0 dB</span></div>
+                  <div class="kt-eq-col"><span class="kt-eq-label">230Hz</span><input type="range" min="-12" max="12" step="1" value="0" data-eq-band="1"><span class="kt-eq-val" data-eq-val="1">0 dB</span></div>
+                  <div class="kt-eq-col"><span class="kt-eq-label">910Hz</span><input type="range" min="-12" max="12" step="1" value="0" data-eq-band="2"><span class="kt-eq-val" data-eq-val="2">0 dB</span></div>
+                  <div class="kt-eq-col"><span class="kt-eq-label">3.6kHz</span><input type="range" min="-12" max="12" step="1" value="0" data-eq-band="3"><span class="kt-eq-val" data-eq-val="3">0 dB</span></div>
+                  <div class="kt-eq-col"><span class="kt-eq-label">14kHz</span><input type="range" min="-12" max="12" step="1" value="0" data-eq-band="4"><span class="kt-eq-val" data-eq-val="4">0 dB</span></div>
+                  <div class="kt-eq-col"><span class="kt-eq-label">音量ブースト</span><input type="range" min="100" max="200" step="5" value="100" id="kt-eq-boost"><span class="kt-eq-val" id="kt-eq-boost-val">100%</span></div>
+                </div>
+              </div>
+              <div class="kt-tools-pane" data-t-pane="ab">
+                <div class="kt-ab-row">
+                  <button type="button" class="kt-modal-btn kt-modal-btn-cancel" id="kt-ab-set-a">A地点をセット</button>
+                  <button type="button" class="kt-modal-btn kt-modal-btn-cancel" id="kt-ab-set-b">B地点をセット</button>
+                  <button type="button" class="kt-modal-btn kt-modal-btn-primary" id="kt-ab-clear">AB解除</button>
+                  <span class="kt-ab-status" id="kt-ab-status">ABリピート: オフ</span>
+                </div>
+                <div style="font-size:11.5px;color:var(--text-secondary);margin-top:8px;">音楽のサビ練習や語学のリスニング区間に便利です。A・Bを設定すると自動で区間ループします。</div>
+              </div>
+              <div class="kt-tools-pane" data-t-pane="vfilter">
+                <div class="kt-preset-row">
+                  <button type="button" class="kt-preset-chip active" data-vf-preset="normal">標準</button>
+                  <button type="button" class="kt-preset-chip" data-vf-preset="night">🌙 深夜ブルーライト軽減</button>
+                  <button type="button" class="kt-preset-chip" data-vf-preset="cinema">🎬 シネマ高コントラスト</button>
+                  <button type="button" class="kt-preset-chip" data-vf-preset="mono">モノクロ</button>
+                </div>
+                <div class="kt-filter-grid">
+                  <label class="kt-filter-item"><span>明るさ: <strong id="kt-vf-br-val">100%</strong></span><input type="range" id="kt-vf-br" min="50" max="150" value="100"></label>
+                  <label class="kt-filter-item"><span>コントラスト: <strong id="kt-vf-ct-val">100%</strong></span><input type="range" id="kt-vf-ct" min="70" max="150" value="100"></label>
+                  <label class="kt-filter-item"><span>彩度: <strong id="kt-vf-st-val">100%</strong></span><input type="range" id="kt-vf-st" min="0" max="150" value="100"></label>
+                  <label class="kt-filter-item"><span>ブルーライト軽減: <strong id="kt-vf-bl-val">0%</strong></span><input type="range" id="kt-vf-bl" min="0" max="60" value="0"></label>
+                </div>
+              </div>
+            </div>
             <div class="kt-dl-panel" id="kt-dl-panel" style="display:none;"></div>
             <div id="kt-w-status" style="display:none;font-size:12px;color:#f87171;"></div>
+          </div>
+
+          <div class="kt-chapters-wrap" id="kt-chapters-wrap">
+            <div class="kt-chapters-head">
+              <span>📑 チャプター</span>
+              <span id="kt-chapters-count" style="font-size:11.5px;color:var(--text-secondary);"></span>
+            </div>
+            <div class="kt-chapters-rail" id="kt-chapters-rail"></div>
           </div>
 
           <div class="yt-desc-card" id="kt-desc-card">
@@ -13755,13 +15411,36 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
             <div class="yt-desc-more-hint" id="kt-desc-toggle">もっと見る</div>
           </div>
 
-          <div class="kt-comments-wrap">
-            <h2 class="kt-section-heading">コメント</h2>
+          <div class="kt-comments-wrap" id="kt-comments-wrap">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <h2 class="kt-section-heading" style="margin:0;">コメント</h2>
+              <span class="kt-cmt-count" id="kt-cmt-count"></span>
+            </div>
+            <div class="kt-cmt-toolbar" id="kt-cmt-toolbar" style="display:none;">
+              <input type="search" class="kt-cmt-search" id="kt-cmt-search" placeholder="コメント内を検索（キーワード・投稿者名）" autocomplete="off">
+              <select class="kt-select" id="kt-cmt-sort" style="height:34px;font-size:12.5px;" aria-label="コメント並び替え">
+                <option value="default">人気順（標準）</option>
+                <option value="likes">いいね数順</option>
+                <option value="timestamps">タイムスタンプ付き優先</option>
+                <option value="length">詳しいコメント順</option>
+              </select>
+            </div>
             <div id="kt-comments-list" style="font-size:13px;color:var(--text-secondary);">読み込み中...</div>
           </div>
         </div>
 
         <div>
+          <div id="kt-split-comments-host"></div>
+          <div class="kt-transcript-panel" id="kt-transcript-panel">
+            <div class="kt-tr-head">
+              <span>📝 文字起こし（トランスクリプト）</span>
+              <button type="button" class="kt-dq-mini-btn" id="kt-tr-close" title="閉じる">✕</button>
+            </div>
+            <div class="kt-tr-search-wrap">
+              <input type="search" class="kt-tr-search" id="kt-tr-search" placeholder="セリフ・キーワードを検索してジャンプ..." autocomplete="off">
+            </div>
+            <div class="kt-tr-list" id="kt-tr-list"><div style="padding:12px;font-size:12.5px;color:var(--text-secondary);">文字起こしを読み込み中...</div></div>
+          </div>
           <div id="kt-livechat-slot"></div>
           <div id="kt-watch-queue-slot"></div>
           <h2 class="kt-section-heading">関連動画</h2>
@@ -13987,6 +15666,21 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
             ? `-${fmtMediaSec(Math.max(0, dur - cur))} / ${fmtMediaSec(dur)}`
             : `${fmtMediaSec(cur)} / ${fmtMediaSec(dur)}`;
       }
+      if (abPointA !== null && abPointB !== null && cur >= abPointB) {
+        try { videoEl.currentTime = abPointA; } catch (_) {}
+        if (activeAudioUrl && audioEl && audioEl.src) { try { audioEl.currentTime = abPointA; } catch (_) {} }
+      }
+      if (typeof updateActiveChapterUi === "function") updateActiveChapterUi(cur);
+      if (trPanelEl && trPanelEl.classList.contains("open") && trListEl && watchTranscriptCues.length) {
+        let activeSec = -1;
+        for (let i = 0; i < watchTranscriptCues.length; i++) {
+          if (cur >= watchTranscriptCues[i].start) activeSec = watchTranscriptCues[i].start;
+          else break;
+        }
+        trListEl.querySelectorAll(".kt-tr-cue").forEach((el) => {
+          el.classList.toggle("active", Number(el.dataset.trSec) === activeSec);
+        });
+      }
       if (!isSeekingHud && isInfLive) {
         if (seekFillEl) seekFillEl.style.width = "100%";
         if (seekThumbEl) seekThumbEl.style.left = "100%";
@@ -14077,9 +15771,541 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
     });
     if (playerBoxEl) {
       playerBoxEl.addEventListener("mousemove", () => showHudTemp(2800));
+
+
+    // === v9.0: 5バンドEQ / AB区間リピート / 映像フィルター / 文字起こし検索 / コメント横並び ===
+    const toolsToggleBtn = document.getElementById("kt-w-tools-toggle");
+    const toolsDrawerEl = document.getElementById("kt-tools-drawer");
+    const trToggleBtn = document.getElementById("kt-w-tr-toggle");
+    const trPanelEl = document.getElementById("kt-transcript-panel");
+    const trCloseBtn = document.getElementById("kt-tr-close");
+    const trSearchEl = document.getElementById("kt-tr-search");
+    const trListEl = document.getElementById("kt-tr-list");
+    const splitCmtBtn = document.getElementById("kt-w-split-cmt");
+    const splitCmtHost = document.getElementById("kt-split-comments-host");
+    const commentsWrapEl = document.getElementById("kt-comments-wrap");
+    const primaryColEl = watchLayoutEl ? watchLayoutEl.querySelector(".kt-watch-primary-col") : null;
+    let abPointA = null;
+    let abPointB = null;
+    let watchTranscriptCues = [];
+    let lastCaptionVttText = "";
+    let eqCtx = null;
+    let eqFilters = [];
+    let eqGainNode = null;
+    let eqAttached = false;
+
+    const EQ_PRESETS = {
+      flat: [0, 0, 0, 0, 0],
+      bass: [7, 4, 0, -1, 1],
+      vocal: [-2, 1, 5, 4, 1],
+      night: [-4, 2, 4, 2, -3],
+      treble: [-1, 0, 2, 5, 7]
+    };
+    const VF_PRESETS = {
+      normal: { br: 100, ct: 100, st: 100, bl: 0 },
+      night: { br: 82, ct: 95, st: 88, bl: 42 },
+      cinema: { br: 98, ct: 122, st: 112, bl: 4 },
+      mono: { br: 100, ct: 110, st: 0, bl: 0 }
+    };
+
+    if (toolsToggleBtn && toolsDrawerEl) {
+      toolsToggleBtn.addEventListener("click", () => {
+        const open = toolsDrawerEl.classList.toggle("open");
+        toolsToggleBtn.classList.toggle("active-toggle", open);
+      });
+      toolsDrawerEl.querySelectorAll("[data-t-tab]").forEach((tb) => {
+        tb.addEventListener("click", () => {
+          const t = tb.dataset.tTab;
+          toolsDrawerEl.querySelectorAll("[data-t-tab]").forEach((b) => b.classList.toggle("active", b === tb));
+          toolsDrawerEl.querySelectorAll("[data-t-pane]").forEach((p) => p.classList.toggle("active", p.dataset.tPane === t));
+        });
+      });
+    }
+
+    // Video Filter wiring (CSS filter: zero CORS risk, persists across sessions)
+    const vfBr = document.getElementById("kt-vf-br");
+    const vfCt = document.getElementById("kt-vf-ct");
+    const vfSt = document.getElementById("kt-vf-st");
+    const vfBl = document.getElementById("kt-vf-bl");
+    const applyVideoFilter = (save = true) => {
+      const br = Number(vfBr?.value || 100);
+      const ct = Number(vfCt?.value || 100);
+      const st = Number(vfSt?.value || 100);
+      const bl = Number(vfBl?.value || 0);
+      const bv = document.getElementById("kt-vf-br-val"); if (bv) bv.textContent = br + "%";
+      const cv = document.getElementById("kt-vf-ct-val"); if (cv) cv.textContent = ct + "%";
+      const sv = document.getElementById("kt-vf-st-val"); if (sv) sv.textContent = st + "%";
+      const lv = document.getElementById("kt-vf-bl-val"); if (lv) lv.textContent = bl + "%";
+      if (videoEl) {
+        const isDefault = br === 100 && ct === 100 && st === 100 && bl === 0;
+        videoEl.style.filter = isDefault ? "" : `brightness(${br}%) contrast(${ct}%) saturate(${st}%) sepia(${bl}%)`;
+      }
+      if (save) {
+        try { localStorage.setItem("nekotube_vfilter_v9", JSON.stringify({ br, ct, st, bl })); } catch (_) {}
+      }
+    };
+    try {
+      const savedVf = JSON.parse(localStorage.getItem("nekotube_vfilter_v9") || "null");
+      if (savedVf && vfBr) {
+        vfBr.value = String(savedVf.br ?? 100);
+        vfCt.value = String(savedVf.ct ?? 100);
+        vfSt.value = String(savedVf.st ?? 100);
+        vfBl.value = String(savedVf.bl ?? 0);
+        applyVideoFilter(false);
+      }
+    } catch (_) {}
+    [vfBr, vfCt, vfSt, vfBl].forEach((el) => { if (el) el.addEventListener("input", () => applyVideoFilter(true)); });
+    if (toolsDrawerEl) {
+      toolsDrawerEl.querySelectorAll("[data-vf-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const p = VF_PRESETS[btn.dataset.vfPreset];
+          if (!p || !vfBr) return;
+          vfBr.value = String(p.br); vfCt.value = String(p.ct); vfSt.value = String(p.st); vfBl.value = String(p.bl);
+          toolsDrawerEl.querySelectorAll("[data-vf-preset]").forEach((b) => b.classList.toggle("active", b === btn));
+          applyVideoFilter(true);
+        });
+      });
+    }
+
+    // AB Loop wiring
+    const abSetA = document.getElementById("kt-ab-set-a");
+    const abSetB = document.getElementById("kt-ab-set-b");
+    const abClear = document.getElementById("kt-ab-clear");
+    const abStatusEl = document.getElementById("kt-ab-status");
+    const updateAbStatus = () => {
+      if (!abStatusEl) return;
+      if (abPointA === null && abPointB === null) abStatusEl.textContent = "ABリピート: オフ";
+      else if (abPointA !== null && abPointB === null) abStatusEl.textContent = `A: ${fmtMediaSec(abPointA)} → B: 未設定`;
+      else abStatusEl.textContent = `🔁 ループ中: ${fmtMediaSec(abPointA)} ⇄ ${fmtMediaSec(abPointB)}`;
+    };
+    if (abSetA) abSetA.addEventListener("click", () => {
+      abPointA = Math.max(0, getCurrentPosition());
+      if (abPointB !== null && abPointB <= abPointA + 0.5) abPointB = null;
+      updateAbStatus();
+      showToast(`A地点を ${fmtMediaSec(abPointA)} に設定しました`);
+    });
+    if (abSetB) abSetB.addEventListener("click", () => {
+      const pos = Math.max(0, getCurrentPosition());
+      if (abPointA === null) abPointA = 0;
+      if (pos <= abPointA + 0.5) { showToast("B地点はA地点より後に設定してください"); return; }
+      abPointB = pos;
+      updateAbStatus();
+      showToast(`🔁 ABリピート開始 (${fmtMediaSec(abPointA)} 〜 ${fmtMediaSec(abPointB)})`);
+    });
+    if (abClear) abClear.addEventListener("click", () => {
+      abPointA = null; abPointB = null; updateAbStatus();
+      showToast("ABリピートを解除しました");
+    });
+
+    // 5-Band Web Audio EQ + Boost (opt-in safe attachment)
+    const eqEnableCb = document.getElementById("kt-eq-enable");
+    const eqBoostEl = document.getElementById("kt-eq-boost");
+    const eqBoostVal = document.getElementById("kt-eq-boost-val");
+    const getEqBandValues = () => Array.from(toolsDrawerEl ? toolsDrawerEl.querySelectorAll("[data-eq-band]") : []).map((i) => Number(i.value || 0));
+    const applyEqNodes = () => {
+      const vals = getEqBandValues();
+      vals.forEach((v, i) => {
+        const lbl = toolsDrawerEl?.querySelector(`[data-eq-val="${i}"]`);
+        if (lbl) lbl.textContent = `${v >= 0 ? "+" : ""}${v} dB`;
+        if (eqFilters[i]) eqFilters[i].gain.value = eqEnableCb?.checked ? v : 0;
+      });
+      const boostPct = Number(eqBoostEl?.value || 100);
+      if (eqBoostVal) eqBoostVal.textContent = boostPct + "%";
+      if (eqGainNode) eqGainNode.gain.value = eqEnableCb?.checked ? (boostPct / 100) : 1;
+    };
+    const ensureEqGraph = () => {
+      if (eqAttached) return true;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        const targetEl = activeMode === "audio" ? audioOnlyEl : videoEl;
+        if (!targetEl) return false;
+        eqCtx = new AC();
+        const srcNode = eqCtx.createMediaElementSource(targetEl);
+        const freqs = [60, 230, 910, 3600, 14000];
+        eqFilters = freqs.map((f, i) => {
+          const flt = eqCtx.createBiquadFilter();
+          flt.type = i === 0 ? "lowshelf" : i === freqs.length - 1 ? "highshelf" : "peaking";
+          flt.frequency.value = f;
+          flt.Q.value = 1.1;
+          flt.gain.value = 0;
+          return flt;
+        });
+        eqGainNode = eqCtx.createGain();
+        const comp = eqCtx.createDynamicsCompressor();
+        comp.threshold.value = -6;
+        comp.ratio.value = 8;
+        let chain = srcNode;
+        eqFilters.forEach((f) => { chain.connect(f); chain = f; });
+        chain.connect(eqGainNode);
+        eqGainNode.connect(comp);
+        comp.connect(eqCtx.destination);
+        eqAttached = true;
+        return true;
+      } catch (_) {
+        showToast("このストリーム形式ではEQをバイパスして標準音声で再生します");
+        return false;
+      }
+    };
+    if (eqEnableCb) eqEnableCb.addEventListener("change", () => {
+      if (eqEnableCb.checked) {
+        if (!ensureEqGraph()) { eqEnableCb.checked = false; return; }
+        if (eqCtx && eqCtx.state === "suspended") eqCtx.resume().catch(() => {});
+        showToast("🎛️ 5バンドEQを有効化しました");
+      } else {
+        showToast("EQをバイパスしました");
+      }
+      applyEqNodes();
+    });
+    if (toolsDrawerEl) {
+      toolsDrawerEl.querySelectorAll("[data-eq-band]").forEach((sl) => sl.addEventListener("input", applyEqNodes));
+      if (eqBoostEl) eqBoostEl.addEventListener("input", applyEqNodes);
+      toolsDrawerEl.querySelectorAll("[data-eq-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const vals = EQ_PRESETS[btn.dataset.eqPreset];
+          if (!vals) return;
+          vals.forEach((v, i) => {
+            const sl = toolsDrawerEl.querySelector(`[data-eq-band="${i}"]`);
+            if (sl) sl.value = String(v);
+          });
+          toolsDrawerEl.querySelectorAll("[data-eq-preset]").forEach((b) => b.classList.toggle("active", b === btn));
+          if (eqEnableCb && !eqEnableCb.checked) { eqEnableCb.checked = true; ensureEqGraph(); }
+          applyEqNodes();
+        });
+      });
+    }
+
+    // Transcript parser & search panel
+    const parseVttToCues = (vtt) => {
+      if (!vtt) return [];
+      const blocks = String(vtt).replace(/\r/g, "").split(/\n\n+/);
+      const out = [];
+      const toSec = (ts) => {
+        const p = ts.split(":").map(Number);
+        if (p.some((n) => !Number.isFinite(n))) return 0;
+        return p.length === 3 ? p[0] * 3600 + p[1] * 60 + p[2] : p[0] * 60 + p[1];
+      };
+      for (const b of blocks) {
+        const lines = b.split("\n").map((l) => l.trim()).filter(Boolean);
+        const timeLineIdx = lines.findIndex((l) => l.includes("-->"));
+        if (timeLineIdx < 0) continue;
+        const m = lines[timeLineIdx].match(/((?:\d{1,2}:)?\d{2}:\d{2}(?:\.\d+)?)\s*-->\s*((?:\d{1,2}:)?\d{2}:\d{2}(?:\.\d+)?)/);
+        if (!m) continue;
+        const text = lines.slice(timeLineIdx + 1).join(" ").replace(/<[^>]+>/g, "").trim();
+        if (!text) continue;
+        const start = toSec(m[1]);
+        const end = toSec(m[2]);
+        if (out.length > 0 && out[out.length - 1].text === text) continue;
+        out.push({ start, end, ts: fmtMediaSec(start), text });
+      }
+      return out;
+    };
+
+    const renderTranscriptList = () => {
+      if (!trListEl) return;
+      const q = (trSearchEl ? trSearchEl.value : "").trim().toLowerCase();
+      const filtered = watchTranscriptCues.filter((c) => !q || c.text.toLowerCase().includes(q) || c.ts.includes(q));
+      if (!filtered.length) {
+        trListEl.innerHTML = `<div style="padding:12px;font-size:12.5px;color:var(--text-secondary);">${watchTranscriptCues.length ? "一致するセリフがありません。" : "この動画には字幕データがありません（チャプターがある場合は表示されます）。"}</div>`;
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      filtered.slice(0, 400).forEach((c) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "kt-tr-cue";
+        btn.dataset.trSec = String(c.start);
+        btn.innerHTML = `<span class="kt-tr-ts">${esc(c.ts)}</span><span>${esc(c.text)}</span>`;
+        btn.addEventListener("click", () => {
+          const tEl = activeMode === "audio" ? audioOnlyEl : videoEl;
+          try { tEl.currentTime = c.start; } catch (_) {}
+          if (activeMode !== "audio" && activeAudioUrl && audioEl && audioEl.src) { try { audioEl.currentTime = c.start; } catch (_) {} }
+          tEl.play().catch(() => {});
+          showToast(`📝 ${c.ts} へジャンプしました`);
+        });
+        frag.appendChild(btn);
+      });
+      trListEl.replaceChildren(frag);
+    };
+
+    const openTranscriptPanel = async () => {
+      if (!trPanelEl) return;
+      const open = trPanelEl.classList.toggle("open");
+      if (trToggleBtn) trToggleBtn.classList.toggle("active-toggle", open);
+      if (!open) return;
+      if (!watchTranscriptCues.length) {
+        trListEl.innerHTML = '<div style="padding:12px;font-size:12.5px;color:var(--text-secondary);">字幕データを取得中...</div>';
+        if (!lastCaptionVttText) await loadWatchCaptions();
+        if (lastCaptionVttText) {
+          watchTranscriptCues = parseVttToCues(lastCaptionVttText);
+        } else if (watchChapters.length > 0) {
+          watchTranscriptCues = watchChapters.map((ch) => ({ start: ch.sec, end: ch.sec + 10, ts: ch.ts, text: `[チャプター] ${ch.title}` }));
+        }
+      }
+      renderTranscriptList();
+    };
+    if (trToggleBtn) trToggleBtn.addEventListener("click", openTranscriptPanel);
+    if (trCloseBtn) trCloseBtn.addEventListener("click", () => { trPanelEl.classList.remove("open"); if (trToggleBtn) trToggleBtn.classList.remove("active-toggle"); });
+    if (trSearchEl) trSearchEl.addEventListener("input", renderTranscriptList);
+
+    // Split-View Comments toggle (PC/Tablet)
+    if (splitCmtBtn && watchLayoutEl && splitCmtHost && commentsWrapEl && primaryColEl) {
+      splitCmtBtn.addEventListener("click", () => {
+        const isSplit = watchLayoutEl.classList.toggle("split-comments");
+        splitCmtBtn.classList.toggle("active-toggle", isSplit);
+        if (isSplit) {
+          splitCmtHost.appendChild(commentsWrapEl);
+          showToast("💬 コメントを動画の横に表示しました");
+        } else {
+          primaryColEl.appendChild(commentsWrapEl);
+          showToast("コメントを通常位置に戻しました");
+        }
+      });
+    }
+
+    // === v8.0: ミニプレイヤー起動ボタン & ダブルタップ10秒スキップ & 長押し2倍速 & チャプター ===
+    const hudMiniBtn = document.getElementById("kt-hud-mini");
+    const hudChapterBtn = document.getElementById("kt-hud-chapter");
+    const gestureLeftEl = document.getElementById("kt-gesture-left");
+    const gestureLeftTxt = document.getElementById("kt-gesture-left-txt");
+    const gestureRightEl = document.getElementById("kt-gesture-right");
+    const gestureRightTxt = document.getElementById("kt-gesture-right-txt");
+    const speedBoostPill = document.getElementById("kt-speed-boost-pill");
+    const qualSwitchPill = document.getElementById("kt-qual-switch-pill");
+    const chaptersWrapEl = document.getElementById("kt-chapters-wrap");
+    const chaptersRailEl = document.getElementById("kt-chapters-rail");
+    const chaptersCountEl = document.getElementById("kt-chapters-count");
+    let watchChapters = [];
+    let lastActiveChapterIdx = -1;
+
+    function triggerMiniPlayerDock() {
+      const targetEl = activeMode === "audio" ? audioOnlyEl : videoEl;
+      if (targetEl && targetEl.paused) {
+        try { targetEl.play().catch(() => {}); } catch (_) {}
+      }
+      const s = NekoMini.captureActiveWatchForMini() || (() => {
+        const cached = streamCache.get(videoId);
+        const cData = cached && cached.data;
+        const vUrl = (videoEl && videoEl.currentSrc && !videoEl.currentSrc.startsWith("blob:")) ? videoEl.currentSrc : (cData && cData.combined && cData.combined[0] && cData.combined[0].url) || "";
+        const hUrl = (cData && cData.hlsManifestUrl) || "";
+        const aUrl = (audioOnlyEl && audioOnlyEl.currentSrc) || (cData && cData.audioList && cData.audioList[0] && cData.audioList[0].url) || "";
+        if (!vUrl && !hUrl && !aUrl) return null;
+        return {
+          videoId,
+          title: (videoEl && videoEl.dataset && videoEl.dataset.videoTitle) || document.getElementById("kt-w-title")?.textContent || videoId,
+          channelName: (videoEl && videoEl.dataset && videoEl.dataset.channelName) || "",
+          channelId: (videoEl && videoEl.dataset && videoEl.dataset.channelId) || "",
+          currentTime: getCurrentPosition(),
+          duration: Number.isFinite(targetEl?.duration) ? targetEl.duration : 0,
+          playbackRate: targetEl?.playbackRate || 1,
+          muted: Boolean(targetEl?.muted),
+          wasPlaying: true,
+          isAudioOnly: activeMode === "audio",
+          videoUrl: activeMode === "audio" ? "" : vUrl,
+          separateAudioUrl: (activeAudioUrl && !activeAudioUrl.startsWith("blob:")) ? activeAudioUrl : "",
+          audioUrl: activeMode === "audio" ? aUrl : "",
+          hlsUrl: activeMode === "audio" ? "" : hUrl,
+          playlistId: activePlaylistId || "",
+          queue: Array.isArray(playlistQueue) && playlistQueue.length > 0 ? playlistQueue.slice() : null,
+          queueTitle: playlistQueueTitle || ""
+        };
+      })();
+      if (!s) {
+        showToast("ストリーム読み込み完了後にミニプレイヤーを利用できます");
+        return;
+      }
+      loadHome(false);
+      NekoMini.bindEventsOnce();
+      NekoMini.activate(s);
+      showToast("ミニプレイヤーで再生中（クリックで視聴画面へ復帰）");
+    }
+    if (hudMiniBtn) hudMiniBtn.addEventListener("click", (e) => { e.stopPropagation(); triggerMiniPlayerDock(); });
+
+    function parseChaptersFromDescription(rawDesc) {
+      if (!rawDesc) return [];
+      const lines = String(rawDesc).split(/\r?\n/);
+      const found = [];
+      const seenSec = new Set();
+      const re = /^\s*(?:[\[\(「]?)((?:\d{1,2}:)?\d{1,2}:\d{2})(?:[\]\)」]?)\s*[-–—:：|｜]?\s*(.+)$/;
+      for (const ln of lines) {
+        const m = ln.match(re);
+        if (!m) continue;
+        const ts = m[1];
+        const parts = ts.split(":").map(Number);
+        if (parts.some((n) => !Number.isFinite(n))) continue;
+        const sec = parts.length === 3 ? (parts[0] * 3600 + parts[1] * 60 + parts[2]) : (parts[0] * 60 + parts[1]);
+        const title = m[2].trim().slice(0, 72);
+        if (!title || seenSec.has(sec)) continue;
+        seenSec.add(sec);
+        found.push({ sec, ts, title });
+      }
+      found.sort((a, b) => a.sec - b.sec);
+      return found.length >= 2 ? found : [];
+    }
+
+    function renderWatchChapters(rawDesc) {
+      watchChapters = parseChaptersFromDescription(rawDesc);
+      lastActiveChapterIdx = -1;
+      if (!chaptersWrapEl || !chaptersRailEl) return;
+      if (!watchChapters.length) {
+        chaptersWrapEl.classList.remove("show");
+        if (hudChapterBtn) hudChapterBtn.classList.remove("show");
+        return;
+      }
+      chaptersWrapEl.classList.add("show");
+      if (chaptersCountEl) chaptersCountEl.textContent = `${watchChapters.length}チャプター`;
+      chaptersRailEl.innerHTML = "";
+      watchChapters.forEach((ch, idx) => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "kt-chapter-card";
+        card.dataset.chIdx = String(idx);
+        card.innerHTML = `<span class="kt-chapter-ts">${esc(ch.ts)}</span><div class="kt-chapter-title">${esc(ch.title)}</div>`;
+        card.addEventListener("click", () => {
+          const tEl = activeMode === "audio" ? audioOnlyEl : videoEl;
+          try { tEl.currentTime = ch.sec; } catch (_) {}
+          if (activeMode !== "audio" && activeAudioUrl && audioEl && audioEl.src) {
+            try { audioEl.currentTime = ch.sec; } catch (_) {}
+          }
+          tEl.play().catch(() => {});
+          showToast(`📑 ${ch.ts} ${ch.title}`);
+        });
+        chaptersRailEl.appendChild(card);
+      });
+      if (hudChapterBtn) {
+        hudChapterBtn.onclick = (ev) => {
+          ev.stopPropagation();
+          chaptersWrapEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        };
+      }
+      updateActiveChapterUi(videoEl.currentTime || 0);
+    }
+
+    function updateActiveChapterUi(curSec) {
+      if (!watchChapters.length) return;
+      let idx = 0;
+      for (let i = 0; i < watchChapters.length; i++) {
+        if (curSec >= watchChapters[i].sec - 0.3) idx = i;
+        else break;
+      }
+      if (idx === lastActiveChapterIdx) return;
+      lastActiveChapterIdx = idx;
+      const ch = watchChapters[idx];
+      if (hudChapterBtn && ch) {
+        hudChapterBtn.textContent = `• ${ch.title} ▸`;
+        hudChapterBtn.classList.add("show");
+      }
+      if (chaptersRailEl) {
+        chaptersRailEl.querySelectorAll(".kt-chapter-card").forEach((el, i) => {
+          el.classList.toggle("active", i === idx);
+        });
+      }
+    }
+
+    let tapSeekSide = "";
+    let tapSeekAccum = 0;
+    let tapSeekTimer = null;
+    let lastTapTs = 0;
+    let lastTapSide = "";
+    let longPressTimer = null;
+    let isLongPress2x = false;
+    let preBoostRate = 1;
+    let lpStartX = 0;
+    let lpStartY = 0;
+    let suppressNextHudClick = false;
+
+    const triggerSkipGesture = (side) => {
+      if (hudScreenLocked || activeMode === "audio") return;
+      const delta = side === "left" ? -10 : 10;
+      const dur = Number.isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : Infinity;
+      const next = Math.max(0, Math.min(dur, (videoEl.currentTime || 0) + delta));
+      try { videoEl.currentTime = next; } catch (_) {}
+      if (activeAudioUrl && audioEl && audioEl.src) { try { audioEl.currentTime = next; } catch (_) {} }
+      if (tapSeekSide === side) tapSeekAccum += 10;
+      else { tapSeekSide = side; tapSeekAccum = 10; }
+      clearTimeout(tapSeekTimer);
+      if (side === "left" && gestureLeftEl) {
+        if (gestureRightEl) gestureRightEl.classList.remove("show");
+        if (gestureLeftTxt) gestureLeftTxt.textContent = `-${tapSeekAccum}秒`;
+        gestureLeftEl.classList.add("show");
+      } else if (side === "right" && gestureRightEl) {
+        if (gestureLeftEl) gestureLeftEl.classList.remove("show");
+        if (gestureRightTxt) gestureRightTxt.textContent = `+${tapSeekAccum}秒`;
+        gestureRightEl.classList.add("show");
+      }
+      tapSeekTimer = setTimeout(() => {
+        tapSeekSide = "";
+        tapSeekAccum = 0;
+        if (gestureLeftEl) gestureLeftEl.classList.remove("show");
+        if (gestureRightEl) gestureRightEl.classList.remove("show");
+      }, 780);
+    };
+
+    const endLongPress2x = () => {
+      if (longPressTimer) { clearTimeout(longPressTimer); longPressTimer = null; }
+      if (isLongPress2x) {
+        isLongPress2x = false;
+        videoEl.playbackRate = preBoostRate;
+        if (audioEl) audioEl.playbackRate = preBoostRate;
+        if (speedBoostPill) speedBoostPill.classList.remove("show");
+      }
+    };
+
+    if (playerBoxEl) {
+      playerBoxEl.addEventListener("pointerdown", (e) => {
+        if (e.button && e.button !== 0) return;
+        if (hudScreenLocked || activeMode === "audio") return;
+        if (e.target && e.target.closest && e.target.closest("button, select, input, .yt-seek-wrap, .yt-hud-settings, .yt-upnext-overlay")) return;
+        lpStartX = e.clientX;
+        lpStartY = e.clientY;
+        clearTimeout(longPressTimer);
+        longPressTimer = setTimeout(() => {
+          if (videoEl.paused || hudScreenLocked) return;
+          isLongPress2x = true;
+          suppressNextHudClick = true;
+          preBoostRate = videoEl.playbackRate || 1;
+          videoEl.playbackRate = 2;
+          if (audioEl) audioEl.playbackRate = 2;
+          if (speedBoostPill) speedBoostPill.classList.add("show");
+        }, 420);
+      });
+      playerBoxEl.addEventListener("pointermove", (e) => {
+        if (longPressTimer && (Math.abs(e.clientX - lpStartX) > 18 || Math.abs(e.clientY - lpStartY) > 18)) {
+          clearTimeout(longPressTimer);
+          longPressTimer = null;
+        }
+      });
+      ["pointerup", "pointercancel", "pointerleave"].forEach((evName) => {
+        playerBoxEl.addEventListener(evName, endLongPress2x);
+      });
+      playerBoxEl.addEventListener("dblclick", (e) => {
+        if (hudScreenLocked || activeMode === "audio") return;
+        if (e.target && e.target.closest && e.target.closest("button, select, input, .yt-seek-wrap, .yt-hud-settings, .yt-upnext-overlay")) return;
+        const rect = playerBoxEl.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+        if (relX < 0.35) { e.preventDefault(); triggerSkipGesture("left"); }
+        else if (relX > 0.65) { e.preventDefault(); triggerSkipGesture("right"); }
+        else { nekoToggleFullscreen(playerBoxEl, videoEl); }
+      });
+    }
+
       playerBoxEl.addEventListener("click", (e) => {
+        if (suppressNextHudClick) { suppressNextHudClick = false; return; }
         if (activeMode === "audio" || hudScreenLocked) return;
         if (e.target.closest("button, select, input, .yt-seek-wrap, .yt-hud-settings, .yt-upnext-overlay")) return;
+        if (e.pointerType === "touch" || ("ontouchstart" in window && window.innerWidth <= 1024)) {
+          const rect = playerBoxEl.getBoundingClientRect();
+          const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+          const side = relX < 0.35 ? "left" : relX > 0.65 ? "right" : "center";
+          const now = Date.now();
+          if (side !== "center" && side === lastTapSide && now - lastTapTs < 340) {
+            lastTapTs = now;
+            triggerSkipGesture(side);
+            return;
+          }
+          lastTapTs = now;
+          lastTapSide = side;
+        }
         if (ytHudEl.classList.contains("show")) {
           if (hudSettingsEl.classList.contains("show")) { hudSettingsEl.classList.remove("show"); ytHudEl.classList.remove("menu-open"); }
           else ytHudEl.classList.remove("show");
@@ -14431,7 +16657,7 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
         const isFv = libraryIsFavorite(videoId);
         const customRows = taiStudio.playlists.map((pl) => {
           const has = pl.items.some((it) => it.videoId === videoId);
-          return `<label style="display:flex;align-items:center;gap:8px;padding:7px 4px;cursor:pointer;font-size:13.5px;"><input type="checkbox" data-pl-id="${esc(pl.id)}" ${has ? "checked" : ""}> <span>${esc(pl.name)} (${pl.items.length})</span></label>`;
+          return `<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 4px;"><label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:13.5px;flex:1;min-width:0;"><input type="checkbox" data-pl-id="${esc(pl.id)}" ${has ? "checked" : ""}> <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(pl.name)} (${pl.items.length})</span></label><button type="button" class="kt-modal-btn kt-modal-btn-cancel" data-pl-share="${esc(pl.id)}" style="padding:3px 9px;font-size:11.5px;white-space:nowrap;">🔗 共有</button></div>`;
         }).join("");
         el.querySelector("[data-cm-body]").innerHTML = `
           <label style="display:flex;align-items:center;gap:8px;padding:7px 4px;cursor:pointer;font-size:13.5px;"><input type="checkbox" data-pl-wl ${isWl ? "checked" : ""}> <span>🕒 後で見る</span></label>
@@ -14440,6 +16666,9 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
           <div style="display:flex;gap:6px;margin-top:10px;">
             <input type="text" class="kt-modal-input" data-pl-new placeholder="新しい再生リスト名" style="margin:0;">
             <button type="button" class="kt-modal-btn kt-modal-btn-primary" data-pl-add style="white-space:nowrap;">＋ 作成</button>
+          </div>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid var(--border-color);display:flex;justify-content:flex-end;">
+            <button type="button" class="kt-modal-btn kt-modal-btn-cancel" data-pl-open-import style="font-size:12px;">📥 共有コードから取り込む</button>
           </div>
         `;
         el.querySelector("[data-pl-wl]").addEventListener("change", () => { libraryToggleWatchLater(metaObjForActions); syncActionBtnStates(); });
@@ -14452,6 +16681,12 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
           taiStudioSave();
           syncActionBtnStates();
         }));
+        el.querySelectorAll("[data-pl-share]").forEach((btn) => btn.addEventListener("click", () => {
+          const pl = taiStudio.playlists.find((p) => p.id === btn.dataset.plShare);
+          if (pl) openPlaylistShareModal(pl);
+        }));
+        const impBtn = el.querySelector("[data-pl-open-import]");
+        if (impBtn) impBtn.addEventListener("click", () => openPlaylistImportModal());
         el.querySelector("[data-pl-add]").addEventListener("click", () => {
           const name = el.querySelector("[data-pl-new]").value.trim();
           if (!name) return;
@@ -14750,6 +16985,11 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
       if (e.key === "t" || e.key === "T") {
         e.preventDefault();
         toggleTheaterMode();
+        return;
+      }
+      if (e.key === "i" || e.key === "I") {
+        e.preventDefault();
+        triggerMiniPlayerDock();
         return;
       }
       const targetEl = activeMode === "audio" ? audioOnlyEl : videoEl;
@@ -15055,6 +17295,7 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
               return `${pre}<button type="button" class="yt-ts-link" data-sec="${sec}" style="background:none;border:none;padding:0;font:inherit;">${ts}</button>`;
             });
           descEl.innerHTML = safeHtml;
+          if (typeof renderWatchChapters === "function") renderWatchChapters(rawDesc);
           renderSeekMarks();
         } else if (isFinalMeta) {
           descEl.textContent = "説明はありません。";
@@ -15202,6 +17443,7 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
             captionsAvailable = false;
             return false;
           }
+          lastCaptionVttText = res.text;
           const blob = new Blob([res.text], { type: "text/vtt;charset=utf-8" });
           const blobUrl = URL.createObjectURL(blob);
           captionBlobUrls.push(blobUrl);
@@ -15550,7 +17792,27 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
           direct: Boolean((streamInfo && streamInfo.combined && streamInfo.combined.length > 0) || (supportsNativeHls() && streamInfo && streamInfo.hlsManifestUrl))
         };
         const nextEng = order.find((e) => !triedEngines.has(e) && canMap[e]);
-        if (!nextEng) return false;
+        if (!nextEng) {
+          if (!relayToNextWorkingEngine._deadlockResetDone) {
+            relayToNextWorkingEngine._deadlockResetDone = true;
+            NetGuard.reset();
+            Object.keys(visitorDataByClient).forEach((k) => { delete visitorDataByClient[k]; });
+            showToast("通信ルートを完全リセットして再接続しています...");
+            resolveDirectStreams(videoId, { forceRefresh: true, fastStart: false }).then((fresh) => {
+              if (viewSeqToken !== reqToken || currentView !== "watch" || currentVideoId !== videoId) return;
+              if (fresh) {
+                streamInfo = fresh;
+                triedEngines = new Set();
+                const p = getCurrentPosition();
+                if (fresh.combined && fresh.combined.length) activateNormalMode(p > 0.5, true);
+                else if (fresh.hlsManifestUrl && canEnableHlsMode()) activateHlsMode(p > 0.5, true);
+                else if (fresh.hqList && fresh.hqList.length) activateHqSyncMode(p > 0.5, true);
+              }
+            }).catch(() => {});
+            return true;
+          }
+          return false;
+        }
         triedEngines.add(nextEng);
 
         const pos = getCurrentPosition();
@@ -15984,6 +18246,11 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
           showToast("スリープタイマー: 動画の終了時に停止しました");
           return;
         }
+        const dqNext = NekoQueue.popNextAfter(videoId);
+        if (dqNext && dqNext.videoId) {
+          openWatch(dqNext.videoId, true, { preferredMode: activeMode });
+          return;
+        }
         if (activePlaylistId && playlistQueue.length > 0 && playlistAutoplay) {
           playPlaylistOffset(1);
           return;
@@ -16015,7 +18282,66 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
         }
       }
 
+
       function renderWatchQueueSlot() {
+        window.__nekoRefreshQueueUi = renderWatchQueueSlot;
+        const dqItems = NekoQueue.getItems();
+        if (dqItems.length > 0 && !(activePlaylistId && playlistQueue.length > 0)) {
+          queueSlotEl.innerHTML = `
+            <div class="kt-queue-box">
+              <div class="kt-queue-head">
+                <div style="min-width:0;">
+                  <div style="font-size:11px;font-weight:800;color:#38bdf8;">再生キュー (${dqItems.length}件)</div>
+                  <div class="kt-queue-name">次に再生リスト（ドラッグで並び替え可）</div>
+                </div>
+                <div class="kt-queue-controls">
+                  <button type="button" class="kt-queue-btn" id="kt-dq-shuf">🔀 シャッフル</button>
+                  <button type="button" class="kt-queue-btn" id="kt-dq-save">💾 保存</button>
+                  <button type="button" class="kt-queue-btn" id="kt-dq-clear">🗑 クリア</button>
+                </div>
+              </div>
+              <div class="kt-queue-list" id="kt-dq-list"></div>
+            </div>
+          `;
+          document.getElementById("kt-dq-shuf").addEventListener("click", () => NekoQueue.shuffle(videoId));
+          document.getElementById("kt-dq-save").addEventListener("click", () => NekoQueue.saveAsPlaylist());
+          document.getElementById("kt-dq-clear").addEventListener("click", () => NekoQueue.clear());
+          const dqListEl = document.getElementById("kt-dq-list");
+          let dragFromIdx = -1;
+          dqItems.forEach((q, idx) => {
+            const row = document.createElement("div");
+            row.className = "kt-dq-row" + (q.videoId === videoId ? " current" : "");
+            row.draggable = true;
+            row.innerHTML = `
+              <span class="kt-dq-handle" title="ドラッグして並び替え">≡</span>
+              <button type="button" class="kt-dq-open">
+                <img src="${esc(q.thumbnail)}" alt="" loading="lazy">
+                <span style="min-width:0;flex:1;">
+                  <div style="font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(q.title)}</div>
+                  <div style="font-size:11px;color:var(--text-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(q.channelName || "")}</div>
+                </span>
+              </button>
+              <button type="button" class="kt-dq-mini-btn" data-dq-up title="上へ">↑</button>
+              <button type="button" class="kt-dq-mini-btn" data-dq-dn title="下へ">↓</button>
+              <button type="button" class="kt-dq-mini-btn" data-dq-rm title="削除">✕</button>
+            `;
+            row.querySelector(".kt-dq-open").addEventListener("click", () => openWatch(q.videoId, true, { preferredMode: activeMode }));
+            row.querySelector("[data-dq-up]").addEventListener("click", () => NekoQueue.move(idx, Math.max(0, idx - 1)));
+            row.querySelector("[data-dq-dn]").addEventListener("click", () => NekoQueue.move(idx, Math.min(dqItems.length - 1, idx + 1)));
+            row.querySelector("[data-dq-rm]").addEventListener("click", () => NekoQueue.removeAt(idx));
+            row.addEventListener("dragstart", () => { dragFromIdx = idx; });
+            row.addEventListener("dragover", (ev) => { ev.preventDefault(); row.classList.add("drag-over"); });
+            row.addEventListener("dragleave", () => row.classList.remove("drag-over"));
+            row.addEventListener("drop", (ev) => {
+              ev.preventDefault();
+              row.classList.remove("drag-over");
+              if (dragFromIdx >= 0 && dragFromIdx !== idx) NekoQueue.move(dragFromIdx, idx);
+              dragFromIdx = -1;
+            });
+            dqListEl.appendChild(row);
+          });
+          return;
+        }
         if (activePlaylistId && playlistQueue.length > 0) {
           const curIdx = Math.max(1, playlistQueue.findIndex((q) => q.videoId === videoId) + 1);
           queueSlotEl.innerHTML = `
@@ -16096,6 +18422,35 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
         TaiAI.recordEngineOutcome(activeMode, false, performance.now() - engineStartTs);
         const fmt = activeFormatList[activeFormatIdx];
         const resumePos = videoEl.currentTime || 0;
+
+        // 署名URL期限切れ検知時は無駄なミラーリトライをスキップして即座にフレッシュURL再取得
+        const curVideoSrc = (videoEl && (videoEl.currentSrc || videoEl.src)) || "";
+        if (curVideoSrc && !curVideoSrc.startsWith("blob:") && isStreamUrlExpired(curVideoSrc) && streamRefreshCount < 3) {
+          isRecovering = true;
+          streamRefreshCount += 1;
+          statusEl.style.display = "block";
+          statusEl.textContent = "署名URLの期限を更新しています...";
+          try {
+            const fresh = await resolveDirectStreams(videoId, { forceRefresh: true, fastStart: false });
+            if (viewSeqToken !== reqToken || currentView !== "watch" || currentVideoId !== videoId) { isRecovering = false; return; }
+            if (fresh) {
+              streamInfo = fresh;
+              isRecovering = false;
+              if (activeMode === "direct") activateDirectMode(resumePos > 0.5, true);
+              else if (activeMode === "hls") await activateHlsMode(resumePos > 0.5, true);
+              else if (activeMode === "mse") activateMseMode(resumePos > 0.5, true);
+              else activateNormalMode(resumePos > 0.5, true);
+              return;
+            }
+          } catch (_) {}
+          isRecovering = false;
+        }
+        // 通信不調時のジッター付き指数バックオフ（連続失敗時の過剰リクエスト防止）
+        if (streamRefreshCount > 0) {
+          const backoffMs = Math.min(4500, Math.round(700 * Math.pow(1.6, streamRefreshCount - 1) + Math.random() * 350));
+          await new Promise((r) => setTimeout(r, backoffMs));
+          if (viewSeqToken !== reqToken || currentView !== "watch" || currentVideoId !== videoId) return;
+        }
 
         // 直接再生モード専用の軽量エラー復旧（ミラー切替→URL再取得→次方式へフォールバック）
         if (activeMode === "direct") {
@@ -16988,26 +19343,59 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
 
       qualSelect.addEventListener("change", () => {
         const idx = Number(qualSelect.value);
-        if (!activeFormatList[idx]) return;
+        const targetFmt = activeFormatList[idx];
+        if (!targetFmt) return;
         userLockedQuality = true;
         streamRefreshCount = 0;
         activeFormatIdx = idx;
+        const targetEl = activeMode === "audio" ? audioOnlyEl : videoEl;
+        const snapPos = getCurrentPosition();
+        const snapRate = (targetEl && targetEl.playbackRate) || Number(speedSelect.value) || 1;
+        const snapMuted = Boolean(targetEl && targetEl.muted);
+        const snapVol = targetEl && Number.isFinite(targetEl.volume) ? targetEl.volume : 1;
+        const wasPlaying = Boolean(targetEl && !targetEl.paused);
+
+        const showQualSwitchOverlay = (label) => {
+          if (!qualSwitchPill) return;
+          qualSwitchPill.textContent = `画質切替中: ${label}`;
+          qualSwitchPill.classList.add("show");
+          const hide = () => qualSwitchPill.classList.remove("show");
+          if (targetEl) {
+            const onReady = () => {
+              targetEl.playbackRate = snapRate;
+              targetEl.muted = snapMuted;
+              try { targetEl.volume = snapVol; } catch (_) {}
+              if (audioEl) { audioEl.playbackRate = snapRate; audioEl.muted = snapMuted; }
+              if (wasPlaying) targetEl.play().catch(() => {});
+              hide();
+            };
+            targetEl.addEventListener("canplay", onReady, { once: true });
+            setTimeout(hide, 3200);
+          } else {
+            setTimeout(hide, 1200);
+          }
+        };
+
         if (activeMode === "audio") {
-          playAudioOnlyTrack(activeFormatList[idx], getCurrentPosition());
-          showToast(`音質を ${activeFormatList[idx].label} に固定しました`);
+          playAudioOnlyTrack(targetFmt, snapPos);
+          if (audioOnlyEl) { audioOnlyEl.playbackRate = snapRate; audioOnlyEl.muted = snapMuted; }
+          showToast(`音質を ${targetFmt.label} にシームレス切替しました`);
         } else if (activeMode === "direct") {
-          TaiAI.recordUserQualityChoice(activeFormatList[idx].height);
-          applyNativeDirectSource(activeFormatList[idx], 0, videoEl.currentTime || 0);
-          showToast(`直接再生の画質を ${activeFormatList[idx].label} に切り替えました`);
-        } else if (activeMode === "hls" && activeHlsInstance && typeof activeFormatList[idx].hlsLevel === "number") {
-          activeHlsInstance.currentLevel = activeFormatList[idx].hlsLevel;
-          lockedQualityLabel = activeFormatList[idx].label;
+          showQualSwitchOverlay(targetFmt.label);
+          TaiAI.recordUserQualityChoice(targetFmt.height);
+          applyNativeDirectSource(targetFmt, 0, snapPos);
+          showToast(`直接再生の画質を ${targetFmt.label} に切り替えました`);
+        } else if (activeMode === "hls" && activeHlsInstance && typeof targetFmt.hlsLevel === "number") {
+          activeHlsInstance.nextLevel = targetFmt.hlsLevel;
+          activeHlsInstance.currentLevel = targetFmt.hlsLevel;
+          lockedQualityLabel = targetFmt.label;
           updateLockBadge();
-          showToast(`HLS画質を ${activeFormatList[idx].label} に設定しました`);
+          showToast(`HLS画質を ${targetFmt.label} にシームレス設定しました`);
         } else {
-          TaiAI.recordUserQualityChoice(activeFormatList[idx].height);
-          applyDirectTrackSource(activeFormatList[idx], 0, 0, videoEl.currentTime || 0, activeMode === "mse");
-          showToast(`画質を ${activeFormatList[idx].label} に固定しました`);
+          showQualSwitchOverlay(targetFmt.label);
+          TaiAI.recordUserQualityChoice(targetFmt.height);
+          applyDirectTrackSource(targetFmt, 0, 0, snapPos, activeMode === "mse");
+          showToast(`画質を ${targetFmt.label} にシームレス固定しました`);
         }
       });
 
@@ -17316,22 +19704,63 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
           } else {
             commentsEl.innerHTML = "";
             const seenComments = new Set();
+            const allLoadedComments = [];
             let commentNextTok = "";
             let commentsMoreLoading = false;
+            const cmtToolbar = document.getElementById("kt-cmt-toolbar");
+            const cmtSearchInput = document.getElementById("kt-cmt-search");
+            const cmtSortSelect = document.getElementById("kt-cmt-sort");
+            const cmtCountEl = document.getElementById("kt-cmt-count");
+            if (cmtToolbar) cmtToolbar.style.display = "flex";
 
-            const appendComments = (items, nextTok) => {
-              const frag = document.createDocumentFragment();
-              items.forEach((c) => {
-                if (seenComments.has(c.id)) return;
-                seenComments.add(c.id);
-                frag.appendChild(createCommentItemEl(c, reqToken, false));
+            const parseLikeNum = (s) => {
+              const t = String(s || "").replace(/,/g, "").trim();
+              if (!t) return 0;
+              const m = t.match(/([\d.]+)\s*(万|億|K|M)?/i);
+              if (!m) return 0;
+              let n = parseFloat(m[1]) || 0;
+              const u = (m[2] || "").toUpperCase();
+              if (u === "万") n *= 10000;
+              else if (u === "億") n *= 100000000;
+              else if (u === "K") n *= 1000;
+              else if (u === "M") n *= 1000000;
+              return n;
+            };
+            const hasTsRe = /(?:\d{1,2}:)?\d{1,2}:\d{2}/;
+
+            const renderFilteredComments = () => {
+              const q = (cmtSearchInput ? cmtSearchInput.value : "").trim().toLowerCase();
+              const sortMode = cmtSortSelect ? cmtSortSelect.value : "default";
+              let list = allLoadedComments.filter((c) => {
+                if (!q) return true;
+                return `${c.author || ""} ${c.text || ""}`.toLowerCase().includes(q);
               });
-              const oldMore = commentsEl.querySelector("[data-comment-more-wrap]");
-              if (oldMore) oldMore.remove();
-              commentsEl.appendChild(frag);
-              applyBase64Images(commentsEl, 6);
-
-              commentNextTok = nextTok || "";
+              if (sortMode === "likes") {
+                list = list.slice().sort((a, b) => parseLikeNum(b.likes) - parseLikeNum(a.likes));
+              } else if (sortMode === "timestamps") {
+                list = list.slice().sort((a, b) => {
+                  const at = hasTsRe.test(a.text || "") ? 1 : 0;
+                  const bt = hasTsRe.test(b.text || "") ? 1 : 0;
+                  if (bt !== at) return bt - at;
+                  return parseLikeNum(b.likes) - parseLikeNum(a.likes);
+                });
+              } else if (sortMode === "length") {
+                list = list.slice().sort((a, b) => String(b.text || "").length - String(a.text || "").length);
+              }
+              if (cmtCountEl) {
+                cmtCountEl.textContent = q
+                  ? `${list.length} / ${allLoadedComments.length}件ヒット`
+                  : `${allLoadedComments.length}件読み込み済み`;
+              }
+              commentsEl.innerHTML = "";
+              if (!list.length) {
+                commentsEl.innerHTML = '<div style="font-size:13px;color:var(--text-secondary);padding:10px 0;">条件に一致するコメントはありません。</div>';
+              } else {
+                const frag = document.createDocumentFragment();
+                list.forEach((c) => frag.appendChild(createCommentItemEl(c, reqToken, false)));
+                commentsEl.appendChild(frag);
+                applyBase64Images(commentsEl, 6);
+              }
               if (commentNextTok) {
                 const wrap = document.createElement("div");
                 wrap.className = "kt-more-wrap";
@@ -17342,7 +19771,6 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
                 btn.textContent = "コメントをさらに表示";
                 wrap.appendChild(btn);
                 commentsEl.appendChild(wrap);
-
                 btn.addEventListener("click", async () => {
                   if (!commentNextTok || commentsMoreLoading || viewSeqToken !== reqToken) return;
                   const tok = commentNextTok;
@@ -17353,16 +19781,30 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
                     const nextCData = await ytInnerTube("next", { continuation: tok }, "WEB");
                     if (viewSeqToken !== reqToken) return;
                     const nextPage = extractCommentsPage(nextCData);
-                    appendComments(nextPage.items, nextPage.nextToken !== tok ? nextPage.nextToken : "");
+                    appendComments(nextPage.items, nextPage.nextToken);
                   } catch (_) {
-                    btn.disabled = false;
-                    btn.textContent = "コメントをさらに表示";
-                    showToast("コメントの追加読み込みに失敗しました");
+                    if (viewSeqToken === reqToken) {
+                      btn.disabled = false;
+                      btn.textContent = "コメントをさらに表示";
+                    }
                   } finally {
                     commentsMoreLoading = false;
                   }
                 });
               }
+            };
+
+            if (cmtSearchInput) cmtSearchInput.addEventListener("input", renderFilteredComments);
+            if (cmtSortSelect) cmtSortSelect.addEventListener("change", renderFilteredComments);
+
+            const appendComments = (items, nextTok) => {
+              items.forEach((c) => {
+                if (seenComments.has(c.id)) return;
+                seenComments.add(c.id);
+                allLoadedComments.push(c);
+              });
+              commentNextTok = nextTok || "";
+              renderFilteredComments();
             };
 
             appendComments(firstPage.items, firstPage.nextToken !== meta.commentToken ? firstPage.nextToken : "");
@@ -18911,24 +21353,184 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
   document.addEventListener("pointerenter", scheduleCardPrewarm, true);
   document.addEventListener("touchstart", scheduleCardPrewarm, { passive: true, capture: true });
 
-  // === 神戸グルメガイド カモフラージュゲート制御（新規登録ボタンでnekotube起動） ===
+  // === v9.0: マルチ偽装プリセット (神戸グルメ / 学習ノート / ビジネスニュース) & 即パニック復帰 ===
   let nekoAppBooted = false;
   let kobeDecoyUnlocked = false;
+  const DECOY_PRESET_KEY = "nekotube_decoy_preset_v9";
+  const DECOY_PRESETS = {
+    kobe: {
+      name: "🍽 神戸グルメガイド",
+      title: "神戸グルメガイド｜地元編集部厳選の洋食・中華・スイーツ特集",
+      themeColor: "#faf7f2",
+      favicon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%231e3a5f'/%3E%3Cpath d='M12 9v8a3 3 0 0 0 3 3v7M15 9v6M12 9v6M23 9c0 5-2 7-2 11v7' stroke='%23f3d5a5' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E"
+    },
+    study: {
+      name: "📘 現代文・英語 学習ノート",
+      title: "StudyNote｜共通テスト・現代文＆英語 要点まとめ",
+      themeColor: "#f8fafc",
+      favicon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%231e3a8a'/%3E%3Cpath d='M10 11h16v14H10z' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3Cpath d='M18 11v14' stroke='%2393c5fd' stroke-width='2'/%3E%3C/svg%3E"
+    },
+    news: {
+      name: "📰 デイリー経済ビジネス速報",
+      title: "DAILY BIZ WIRE｜国内経済・IT・地域産業速報",
+      themeColor: "#f4f4f5",
+      favicon: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%2318181b'/%3E%3Cpath d='M9 12h18M9 18h12M9 24h15' stroke='%234ade80' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E"
+    }
+  };
+  let activeDecoyPreset = "kobe";
+  try {
+    const savedPreset = localStorage.getItem(DECOY_PRESET_KEY);
+    if (savedPreset && DECOY_PRESETS[savedPreset]) activeDecoyPreset = savedPreset;
+  } catch (_) {}
+
   const NEKO_FAVICON_URL = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 28'%3E%3Cpath d='M5 10L7 1.8L14.5 7.2H21.5L29 1.8L31 10Z' fill='%23ff0033'/%3E%3Crect x='2' y='6.5' width='32' height='19.5' rx='6.2' fill='%23ff0033'/%3E%3Cpath d='M7.4 7.6L8.3 3.9L12.1 6.8Z' fill='%23ff8da3'/%3E%3Cpath d='M28.6 7.6L27.7 3.9L23.9 6.8Z' fill='%23ff8da3'/%3E%3Cpath d='M15 11.8L23 16.2L15 20.6Z' fill='%23ffffff'/%3E%3C/svg%3E";
+
+  function applyDecoyPresetClasses() {
+    document.body.classList.remove("decoy-preset-kobe", "decoy-preset-study", "decoy-preset-news");
+    document.body.classList.add("decoy-preset-" + activeDecoyPreset);
+    if (!kobeDecoyUnlocked) {
+      const p = DECOY_PRESETS[activeDecoyPreset] || DECOY_PRESETS.kobe;
+      document.title = p.title;
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute("content", p.themeColor);
+      const iconLink = document.querySelector('link[rel="icon"]');
+      if (iconLink) iconLink.setAttribute("href", p.favicon);
+    }
+  }
+  applyDecoyPresetClasses();
+
+  function openDecoyPresetModal() {
+    taiOpenCustomModal({
+      title: "🎭 偽装画面（カモフラージュ）プリセット設定",
+      bodyHtml: `
+        <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:10px;">
+          クイック偽装（盾ボタン／Shift+Esc／Alt+G／Esc2連打）で瞬時に切り替える画面を選べます。
+        </div>
+        <div style="display:grid;gap:8px;margin-bottom:12px;">
+          ${Object.entries(DECOY_PRESETS).map(([k, v]) => `
+            <label style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;border:1px solid var(--border-color);cursor:pointer;">
+              <input type="radio" name="kt-decoy-pr" value="${k}" ${activeDecoyPreset === k ? "checked" : ""}>
+              <div><div style="font-weight:700;font-size:13.5px;">${esc(v.name)}</div><div style="font-size:11.5px;color:var(--text-secondary);">${esc(v.title)}</div></div>
+            </label>
+          `).join("")}
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="kt-modal-btn kt-modal-btn-cancel" data-dp-test>今すぐテスト偽装</button>
+          <button type="button" class="kt-modal-btn kt-modal-btn-primary" data-dp-save>保存する</button>
+        </div>
+      `,
+      onMount: (el, close) => {
+        const pick = () => {
+          const checked = el.querySelector('input[name="kt-decoy-pr"]:checked');
+          if (checked && DECOY_PRESETS[checked.value]) {
+            activeDecoyPreset = checked.value;
+            try { localStorage.setItem(DECOY_PRESET_KEY, activeDecoyPreset); } catch (_) {}
+            applyDecoyPresetClasses();
+          }
+        };
+        el.querySelector("[data-dp-save]").addEventListener("click", () => {
+          pick();
+          showToast(`偽装テーマを「${DECOY_PRESETS[activeDecoyPreset].name}」に設定しました`);
+          close();
+        });
+        el.querySelector("[data-dp-test]").addEventListener("click", () => {
+          pick();
+          close();
+          panicReturnToKobeDecoy();
+        });
+      }
+    });
+  }
+
+  function panicReturnToKobeDecoy() {
+    if (!kobeDecoyUnlocked) return;
+    kobeDecoyUnlocked = false;
+    ["kt-video", "kt-audio", "kt-audio-only", "kt-mini-video", "kt-mini-audio"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      try { el.muted = true; el.pause(); } catch (_) {}
+    });
+    document.querySelectorAll("video, audio").forEach((m) => {
+      try { m.muted = true; m.pause(); } catch (_) {}
+    });
+    NekoMini.pauseOnly();
+    try {
+      if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+      else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+      if (document.pictureInPictureElement && document.exitPictureInPicture) document.exitPictureInPicture().catch(() => {});
+    } catch (_) {}
+    document.querySelectorAll(".neko-pseudo-fs").forEach((el) => el.classList.remove("neko-pseudo-fs"));
+
+    document.body.classList.add("kobe-decoy-active");
+    applyDecoyPresetClasses();
+    const decoyRoot = document.getElementById("kobe-decoy-root");
+    if (decoyRoot && activeDecoyPreset === "kobe") {
+      decoyRoot.style.display = "";
+      decoyRoot.setAttribute("aria-hidden", "false");
+      decoyRoot.scrollTop = 0;
+    }
+    const p = DECOY_PRESETS[activeDecoyPreset] || DECOY_PRESETS.kobe;
+    document.title = p.title;
+    const themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.setAttribute("content", p.themeColor);
+    const iconLink = document.querySelector('link[rel="icon"]');
+    if (iconLink) iconLink.setAttribute("href", p.favicon);
+  }
 
   function unlockNekoTubeFromDecoy() {
     if (kobeDecoyUnlocked) return;
     kobeDecoyUnlocked = true;
     const decoyRoot = document.getElementById("kobe-decoy-root");
-    if (decoyRoot) decoyRoot.remove();
+    if (decoyRoot) {
+      decoyRoot.style.display = "none";
+      decoyRoot.setAttribute("aria-hidden", "true");
+    }
     document.body.classList.remove("kobe-decoy-active");
     document.title = "nekotube";
     const themeMeta = document.querySelector('meta[name="theme-color"]');
     if (themeMeta) themeMeta.setAttribute("content", "#0f141b");
     const iconLink = document.querySelector('link[rel="icon"]');
     if (iconLink) iconLink.setAttribute("href", NEKO_FAVICON_URL);
-    startNekoTubeApp();
+    if (!nekoAppBooted) startNekoTubeApp();
   }
+
+  document.querySelectorAll("[data-decoy-unlock]").forEach((btn) => btn.addEventListener("click", unlockNekoTubeFromDecoy));
+  const decoyCfgBtn = document.getElementById("kt-decoy-cfg-btn");
+  if (decoyCfgBtn) decoyCfgBtn.addEventListener("click", openDecoyPresetModal);
+  const incogBtn = document.getElementById("kt-incognito-btn");
+  if (incogBtn) incogBtn.addEventListener("click", () => setIncognitoMode(!incognitoMode));
+  const incogExitBtn = document.getElementById("kt-incognito-exit");
+  if (incogExitBtn) incogExitBtn.addEventListener("click", () => setIncognitoMode(false));
+
+  const panicBtnEl = document.getElementById("kt-panic-btn");
+  if (panicBtnEl) panicBtnEl.addEventListener("click", panicReturnToKobeDecoy);
+  let lastEscTs = 0;
+  document.addEventListener("keydown", (ev) => {
+    if (!kobeDecoyUnlocked) return;
+    if ((ev.shiftKey && ev.key === "Escape") || (ev.altKey && (ev.key === "g" || ev.key === "G"))) {
+      ev.preventDefault();
+      panicReturnToKobeDecoy();
+      return;
+    }
+    if (ev.key === "Escape" && !ev.ctrlKey && !ev.metaKey && !ev.altKey) {
+      const now = Date.now();
+      if (now - lastEscTs <= 360) {
+        lastEscTs = 0;
+        ev.preventDefault();
+        panicReturnToKobeDecoy();
+      } else {
+        lastEscTs = now;
+      }
+    }
+  });
+  window.addEventListener("online", () => {
+    if (!kobeDecoyUnlocked) return;
+    const vEl = document.getElementById("kt-video");
+    if (currentView === "watch" && vEl && vEl.paused && vEl.readyState < 3 && vEl.src) {
+      vEl.play().catch(() => {});
+      showToast("オンライン復帰を検知し再生を再開しました");
+    }
+  });
 
   function initKobeGourmetDecoy() {
     const grid = document.getElementById("kb-spots-grid");
@@ -19172,7 +21774,16 @@ body.kobe-decoy-active > *:not(#kobe-decoy-root) {
     warmVisitorIdsBackground();
     // バックグラウンドで hls.js を先行ロード（起動描画を1msもブロックしない）
     TaiExternal.ensureHlsJs().catch(() => null);
+    NekoMini.bindEventsOnce();
+    const checkHashPlaylistImport = () => {
+      if (location.hash && location.hash.includes("ntpl=")) {
+        const dec = decodeSharedPlaylist(location.hash);
+        if (dec) openPlaylistImportModal(location.href);
+      }
+    };
+    window.addEventListener("hashchange", checkHashPlaylistImport);
     await loadHome(false);
+    checkHashPlaylistImport();
     setTimeout(() => notifyCheck(false), 3000);
   }
 
